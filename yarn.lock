@@ -433,55 +433,55 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@avalabs/avalanche-module@npm:5.0.0":
-  version: 5.0.0
-  resolution: "@avalabs/avalanche-module@npm:5.0.0"
+"@avalabs/avalanche-module@npm:5.0.3":
+  version: 5.0.3
+  resolution: "@avalabs/avalanche-module@npm:5.0.3"
   dependencies:
-    "@avalabs/avalanchejs": 5.2.0
-    "@avalabs/core-chains-sdk": 3.1.0-alpha.101
-    "@avalabs/core-coingecko-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
+    "@avalabs/avalanchejs": 6.0.0
+    "@avalabs/core-chains-sdk": 4.0.0-alpha.1
+    "@avalabs/core-coingecko-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
     "@avalabs/crypto-sdk": 1.0.0
-    "@avalabs/glacier-sdk": 3.1.0-alpha.101
-    "@avalabs/types": 3.1.0-alpha.101
-    "@avalabs/vm-module-types": 5.0.0
+    "@avalabs/glacier-sdk": 4.0.0-alpha.1
+    "@avalabs/types": 4.0.0-alpha.1
+    "@avalabs/vm-module-types": 5.0.3
     "@metamask/rpc-errors": 6.3.0
     big.js: 6.2.1
     bn.js: 5.2.1
     zod: 3.23.8
-  checksum: 91b29a697289dc896f028c6811e0526f845a96ab4591dfb78284179cb55229eefadc6f7b8a41d8f761e941c5008e5842842a5015feb07aa82bbafad8a3b27654
+  checksum: 8e1c0a7007ba5f5cddf9f1296375bc083f682c9699a4d20fa79a36f86daa9a24b714660dd60d3aa4e31cc4f559207aa052a40d96775db5c5455080f69ce2615d
   languageName: node
   linkType: hard
 
-"@avalabs/avalanchejs@npm:5.2.0":
-  version: 5.2.0
-  resolution: "@avalabs/avalanchejs@npm:5.2.0"
+"@avalabs/avalanchejs@npm:6.0.0":
+  version: 6.0.0
+  resolution: "@avalabs/avalanchejs@npm:6.0.0"
   dependencies:
     "@noble/curves": 1.3.0
     "@noble/hashes": 1.3.3
     "@noble/secp256k1": 2.0.0
     "@scure/base": 1.1.5
     micro-eth-signer: 0.7.2
-  checksum: e6d37a9bc3e2f7da087ebefef41b88b5447c2434c6901ac468191aee9fea10b691fe962447568e1ba7ef9a5f0e2eb08d23b973516dad06db025653a731d97bea
+  checksum: 462bcc584ce57c9c4463ed97309555493d6947e93dfa98307409575318f4a84fa38887aae38af50a54a970f03136141010821d2bfb79f8d842d05143a8f5cbf7
   languageName: node
   linkType: hard
 
-"@avalabs/bitcoin-module@npm:5.0.0":
-  version: 5.0.0
-  resolution: "@avalabs/bitcoin-module@npm:5.0.0"
+"@avalabs/bitcoin-module@npm:5.0.3":
+  version: 5.0.3
+  resolution: "@avalabs/bitcoin-module@npm:5.0.3"
   dependencies:
-    "@avalabs/core-coingecko-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
+    "@avalabs/core-coingecko-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
     "@avalabs/crypto-sdk": 1.0.0
-    "@avalabs/vm-module-types": 5.0.0
+    "@avalabs/vm-module-types": 5.0.3
     "@metamask/rpc-errors": 6.3.0
     big.js: 6.2.1
     bitcoinjs-lib: 5.2.0
     bn.js: 5.2.1
     zod: 3.23.8
-  checksum: 6db301964706baaebeed0d4abe32d728c389f3dd40789e2c094e0d1a0f1e793175abde7b19cc1116032b9184232686735d1109e57e4998aee542bc61ed491589
+  checksum: 2dd2a28140cb02d1cb5256302cd87378501b46e37b7f2b315cb060daeac6a75d7ef84510e8861aa7a4f5c7afdb23b7658fd63a62f6615bd0c487e572bb6ef26d
   languageName: node
   linkType: hard
 
@@ -504,31 +504,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@avalabs/core-chains-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/core-chains-sdk@npm:3.1.0-alpha.101"
+"@avalabs/core-chains-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/core-chains-sdk@npm:4.0.0-alpha.1"
   dependencies:
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-  checksum: 5b0b714148d5a9ad4c02784d38791a75e3c79756e29b71f6a64835e67b176e8804a3a8b1b3943e8a566d386ffd9f5c8adc0525c1222a9d09da1904eb6f1c5fa5
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+  checksum: 021c6dece98b6a5bc1c55c6027de19207c7e37afbcbc6357c41417f0fd38148840575c5178693f253ec9efb1b4cdd7ae89c500c81e90624dda8f2da1153c0e81
   languageName: node
   linkType: hard
 
-"@avalabs/core-coingecko-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/core-coingecko-sdk@npm:3.1.0-alpha.101"
+"@avalabs/core-coingecko-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/core-coingecko-sdk@npm:4.0.0-alpha.1"
   dependencies:
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-  checksum: 1a8ccf9e7ca2e65ef55bf1838ccd144b63cc27b09c398baac021a357aa1cc5a59b07996d94610641f7ba81db0607b2baf22ca66676520c23b0448bcb5c6dbd18
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+  checksum: dac470afc5c458687a1864a3b5e42ae17c973a4a5d9a71f9f344903a40d63e418e783138048fa3dc9a17f3e6a041332f230c43d0df24a2ed32eb2ff33da832fc
   languageName: node
   linkType: hard
 
-"@avalabs/core-gasless-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/core-gasless-sdk@npm:3.1.0-alpha.101"
+"@avalabs/core-gasless-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/core-gasless-sdk@npm:4.0.0-alpha.1"
   dependencies:
     "@noble/hashes": 1.7.1
     zod: 3.23.8
-  checksum: 8ef41c2488fdfce034a838e0c783b511e6eea7b070f50484d8f4d09d7267ad3ad10a196005b693c6cdbe3e3f28677584732f07b0e1fe20f805ac772b62728e95
+  checksum: 3b9a074a57c2e1faa748709dcf174c6b744eaa1c6e209816819d1ac6d322e1aa153f23ed53db294fcab60e507c1e9402ee9d90051ca3d050df9a499405dcf18b
   languageName: node
   linkType: hard
 
@@ -536,28 +536,28 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@avalabs/core-mobile@workspace:packages/core-mobile"
   dependencies:
-    "@avalabs/avalanche-module": 5.0.0
-    "@avalabs/avalanchejs": 5.2.0
-    "@avalabs/bitcoin-module": 5.0.0
+    "@avalabs/avalanche-module": 5.0.3
+    "@avalabs/avalanchejs": 6.0.0
+    "@avalabs/bitcoin-module": 5.0.3
     "@avalabs/bridge-unified": 4.4.1
-    "@avalabs/core-chains-sdk": 3.1.0-alpha.101
-    "@avalabs/core-coingecko-sdk": 3.1.0-alpha.101
-    "@avalabs/core-gasless-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
+    "@avalabs/core-chains-sdk": 4.0.0-alpha.1
+    "@avalabs/core-coingecko-sdk": 4.0.0-alpha.1
+    "@avalabs/core-gasless-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
     "@avalabs/crypto-nitro": 0.3.2
     "@avalabs/crypto-sdk": 1.0.2
-    "@avalabs/evm-module": 5.0.0
-    "@avalabs/fusion-sdk": 0.28.1
-    "@avalabs/glacier-sdk": 3.1.0-alpha.101
+    "@avalabs/evm-module": 5.0.3
+    "@avalabs/fusion-sdk": 0.28.3
+    "@avalabs/glacier-sdk": 4.0.0-alpha.1
     "@avalabs/hw-app-avalanche": 2.1.0
     "@avalabs/k2-alpine": "workspace:*"
     "@avalabs/perps-sdk": 0.0.0-fix-perps-unified-portfolio-ba-20260716132651
     "@avalabs/prediction-market-sdk": 0.3.0
-    "@avalabs/svm-module": 5.0.0
+    "@avalabs/svm-module": 5.0.3
     "@avalabs/tsconfig-mobile": "workspace:*"
-    "@avalabs/types": 3.1.0-alpha.101
-    "@avalabs/vm-module-types": 5.0.0
+    "@avalabs/types": 4.0.0-alpha.1
+    "@avalabs/vm-module-types": 5.0.3
     "@aws-sdk/client-device-farm": 3.986.0
     "@babel/core": 7.29.7
     "@babel/plugin-proposal-nullish-coalescing-operator": 7.18.6
@@ -852,9 +852,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@avalabs/core-utils-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/core-utils-sdk@npm:3.1.0-alpha.101"
+"@avalabs/core-utils-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/core-utils-sdk@npm:4.0.0-alpha.1"
   dependencies:
     "@hpke/core": 1.2.5
     is-ipfs: 6.0.2
@@ -862,17 +862,17 @@ __metadata:
     big.js: ^6.2.1
     bn.js: ^5.2.1
     ethers: ^6.7.1
-  checksum: 4fb60c6b1c47178f567a1c4fb8ebc610b65e3ef321c1f0533bc4475dca2a147561dfacf8ca942c09aff638e57628e81d5b60b4cfbb3db5735915655e6a91afdd
+  checksum: 5da0d66f45a89bf7f2502a19a9c983b7b16c0483bbaff04e19708375a6a86fae485afb88b6e48b9e3d16e976385dbb96400758a7ce309d4b1587740e263b598c
   languageName: node
   linkType: hard
 
-"@avalabs/core-wallets-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/core-wallets-sdk@npm:3.1.0-alpha.101"
+"@avalabs/core-wallets-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/core-wallets-sdk@npm:4.0.0-alpha.1"
   dependencies:
-    "@avalabs/core-chains-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/glacier-sdk": 3.1.0-alpha.101
+    "@avalabs/core-chains-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/glacier-sdk": 4.0.0-alpha.1
     "@bitcoinerlab/secp256k1": 1.2.0
     "@metamask/eth-sig-util": 7.0.2
     "@noble/curves": 1.6.0
@@ -894,14 +894,14 @@ __metadata:
     micro-key-producer: 0.7.5
     xss: 1.0.14
   peerDependencies:
-    "@avalabs/avalanchejs": ^5.2.0
+    "@avalabs/avalanchejs": ^6.0.0
     "@avalabs/hw-app-avalanche": 2.1.0
     "@ledgerhq/device-management-kit": 1.9.0
     "@ledgerhq/device-signer-kit-bitcoin": 1.3.3
     "@ledgerhq/device-signer-kit-solana": 1.13.0
     ethers: ^6.7.1
     rxjs: ^7.8.2
-  checksum: 679468c56848811174fd308533e1cf87ad9aa840f8c072a8208d8defa7a25e096696a4326c0306cd7440e7ed96de1ff6239339872258d7cc53c5af53c7a7b18c
+  checksum: fb991c39f060f808852a94e6f34546b4493a50b03914dae1a6adfd24384602054cbf78be289350005ebbda8a750532a4b9b08207e533f1082b7054bc88b6f8c7
   languageName: node
   linkType: hard
 
@@ -951,18 +951,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@avalabs/evm-module@npm:5.0.0":
-  version: 5.0.0
-  resolution: "@avalabs/evm-module@npm:5.0.0"
+"@avalabs/evm-module@npm:5.0.3":
+  version: 5.0.3
+  resolution: "@avalabs/evm-module@npm:5.0.3"
   dependencies:
-    "@avalabs/core-chains-sdk": 3.1.0-alpha.101
-    "@avalabs/core-coingecko-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
+    "@avalabs/core-chains-sdk": 4.0.0-alpha.1
+    "@avalabs/core-coingecko-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
     "@avalabs/crypto-sdk": 1.0.0
-    "@avalabs/glacier-sdk": 3.1.0-alpha.101
-    "@avalabs/types": 3.1.0-alpha.101
-    "@avalabs/vm-module-types": 5.0.0
+    "@avalabs/glacier-sdk": 4.0.0-alpha.1
+    "@avalabs/types": 4.0.0-alpha.1
+    "@avalabs/vm-module-types": 5.0.3
     "@blockaid/client": 0.48.0
     "@metamask/rpc-errors": 6.3.0
     "@openzeppelin/contracts": 4.9.6
@@ -972,13 +972,13 @@ __metadata:
     zod: 3.23.8
   peerDependencies:
     ethers: 6.13.5
-  checksum: 11a97851e25cb650d36c1d76ee8c47be8089656be5209a885d7040c378dc73adeb186f98169f68e5cc54214a5b89cecd151c0a3d46756cb50f7221b4ae2b61b1
+  checksum: dc3fa9fb90cc04a158eeb4157a1685ed22e231cc12167d964c63cc1b16bc4f3120dbfc360a8c5054abab23e576c2aa9904b525d48d7e012b52f40ec210dbda48
   languageName: node
   linkType: hard
 
-"@avalabs/fusion-sdk@npm:0.28.1":
-  version: 0.28.1
-  resolution: "@avalabs/fusion-sdk@npm:0.28.1"
+"@avalabs/fusion-sdk@npm:0.28.3":
+  version: 0.28.3
+  resolution: "@avalabs/fusion-sdk@npm:0.28.3"
   dependencies:
     "@bitcoinerlab/secp256k1": ^1.2.0
     "@layerzerolabs/lz-v2-utilities": ^3.0.17
@@ -991,18 +991,18 @@ __metadata:
     coinselect: ^3.1.13
     es-toolkit: ^1.42.0
   peerDependencies:
-    "@avalabs/avalanchejs": ^5.2.0
+    "@avalabs/avalanchejs": ^5.2.0 || ^6.0.0
     "@solana/kit": ^5.0.0 || ^6.0.0
     viem: ^2.38.0
     zod: ^4.1.0
-  checksum: 56e74d53debd2bbf7e1e08ee9b047e99135e1c558e5002de4e9568cb23f62c1794144b8d6ac51dbeadbfa07447e0f48b311e9013dc220fe42a17c16b2a93231a
+  checksum: 7183d1e63d4c32d3dd3ddedacbd3e7d1bba0bb86cbae04093ff61e42196af1a24e8e817385ec39575aec1f814647dcdb7e131ae9aeb442142550de3e4fb33ae2
   languageName: node
   linkType: hard
 
-"@avalabs/glacier-sdk@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/glacier-sdk@npm:3.1.0-alpha.101"
-  checksum: efd0a0bce74009eed1e7765a7c42130f46b2037304c4ab0ea93ec9c19debfd59c72ce363d591a8ff43c8274735f912646a956d92359733ea6d9ba0a31bc48222
+"@avalabs/glacier-sdk@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/glacier-sdk@npm:4.0.0-alpha.1"
+  checksum: f4877730763e72cc72d801d51d2b9dbee1c8317f203c483f4d34bda4bdea2d6c69f5ba35c96fe7f33e37b4aab0cde90b4716425f5514021ddc8a42d52cdb8c64
   languageName: node
   linkType: hard
 
@@ -1024,7 +1024,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@avalabs/k2-alpine@workspace:packages/k2-alpine"
   dependencies:
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
     "@avalabs/tsconfig-mobile": "workspace:*"
     "@babel/core": 7.29.7
     "@lavamoat/allow-scripts": 3.2.1
@@ -1083,7 +1083,7 @@ __metadata:
     ts-jest: 29.2.5
     typescript: 5.9.2
   peerDependencies:
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
     "@react-native-masked-view/masked-view": 0.3.2
     "@shopify/react-native-skia": 2.6.2
     expo-blur: ~57.0.3
@@ -1124,16 +1124,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@avalabs/svm-module@npm:5.0.0":
-  version: 5.0.0
-  resolution: "@avalabs/svm-module@npm:5.0.0"
+"@avalabs/svm-module@npm:5.0.3":
+  version: 5.0.3
+  resolution: "@avalabs/svm-module@npm:5.0.3"
   dependencies:
-    "@avalabs/core-chains-sdk": 3.1.0-alpha.101
-    "@avalabs/core-coingecko-sdk": 3.1.0-alpha.101
-    "@avalabs/core-utils-sdk": 3.1.0-alpha.101
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
+    "@avalabs/core-chains-sdk": 4.0.0-alpha.1
+    "@avalabs/core-coingecko-sdk": 4.0.0-alpha.1
+    "@avalabs/core-utils-sdk": 4.0.0-alpha.1
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
     "@avalabs/crypto-sdk": 1.0.0
-    "@avalabs/vm-module-types": 5.0.0
+    "@avalabs/vm-module-types": 5.0.3
     "@blockaid/client": 0.48.0
     "@metamask/rpc-errors": 6.3.0
     "@scure/base": 1.2.4
@@ -1144,7 +1144,7 @@ __metadata:
     "@wallet-standard/base": 1.1.0
     "@wallet-standard/features": 1.1.0
     zod: 3.23.8
-  checksum: ce1416a15c30349297d66e0b119c3529d402f89f9216f46f060cac638c7c4cbcee1bbdd45998b84b84ec3586f988ce56db64a593a35f5e7e2c95eec353d752f4
+  checksum: 76012d6232321e053951d8eec5684f541e2dc69c4bb803527a3cc8c380084f095e61f6a45253ca524a789523cd325e0aae01f52f45eec44770eb9e80f41b02f5
   languageName: node
   linkType: hard
 
@@ -1154,19 +1154,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@avalabs/types@npm:3.1.0-alpha.101":
-  version: 3.1.0-alpha.101
-  resolution: "@avalabs/types@npm:3.1.0-alpha.101"
-  checksum: 3413a5f332bd62782df412428c0384a494be70b299c6338faa4f0224e9d1d7ed57d10fc1f21a8cfed0eebe9f9f9df1e6ef72d4c74e1fba17a31188e2a63d6518
+"@avalabs/types@npm:4.0.0-alpha.1":
+  version: 4.0.0-alpha.1
+  resolution: "@avalabs/types@npm:4.0.0-alpha.1"
+  checksum: dfb0e243f3fb233c06d8aee270f4998ee973d0a12178ed9d5e026dca3ecc260fd1279dcb88319e7aca702f5518f47e3eac144f2a06261fe0806fbf1bbae85426
   languageName: node
   linkType: hard
 
-"@avalabs/vm-module-types@npm:5.0.0":
-  version: 5.0.0
-  resolution: "@avalabs/vm-module-types@npm:5.0.0"
+"@avalabs/vm-module-types@npm:5.0.3":
+  version: 5.0.3
+  resolution: "@avalabs/vm-module-types@npm:5.0.3"
   dependencies:
-    "@avalabs/core-wallets-sdk": 3.1.0-alpha.101
-    "@avalabs/glacier-sdk": 3.1.0-alpha.101
+    "@avalabs/core-wallets-sdk": 4.0.0-alpha.1
+    "@avalabs/glacier-sdk": 4.0.0-alpha.1
     "@blockaid/client": 0.48.0
     "@metamask/rpc-errors": 6.3.0
     bitcoinjs-lib: 5.2.0
@@ -1174,7 +1174,7 @@ __metadata:
     zod: 3.23.8
   peerDependencies:
     ethers: 6.13.5
-  checksum: 3cbdbe88e7e7a2c30c973519f5fb27fe92417d253fceebe4db3cb2a02aa151d5a782477e5b530b2ee57765f5dd7d0cc650968d2b398169c8d8a1ad493d4b1dab
+  checksum: e81be73a48b1446bc22de79a9c4a2ec97cb2f66e44503060e299ad2f8a44a3657ccf59a23079910f7fd1914666052206cde149aa28964b5b82900ed83932c206
   languageName: node
   linkType: hard
 
@@ -36951,7 +36951,7 @@ __metadata:
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 23f6340fbc0e9d6c2f59271aea780576e774af61b4f50715bc24ab46771ab3d1f91300500bdd6fbd264b0ca7b777185816a054c603d4a1f98b0bf3a5cb206068
+  checksum: 72bd18746eafd93f9eaffe805be40056893830c38705f22ec7aece125650579a8e574a00419b769e759b65f6992f666e8224eed82d932b7a875c5bd6c55d329e
   languageName: node
   linkType: hard
 
