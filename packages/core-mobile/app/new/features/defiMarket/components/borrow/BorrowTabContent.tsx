@@ -21,6 +21,8 @@ import { useRouter } from 'expo-router'
 import { LoadingState } from 'common/components/LoadingState'
 import { DropdownSelections } from 'common/components/DropdownSelections'
 import AnalyticsService from 'services/analytics/AnalyticsService'
+import { BorrowSunsetBanner } from 'common/components/BorrowSunsetBanner'
+import { ViewOnceKey } from 'store/viewOnce'
 import { BorrowProtocolSelector } from '../BorrowProtocolSelector'
 import { BorrowCard } from '../BorrowCard'
 import { BorrowSummaryBanner } from '../BorrowSummaryBanner'
@@ -161,24 +163,29 @@ export const BorrowTabContent = ({
           backgroundColor: theme.colors.$surfacePrimary,
           paddingBottom: 16
         }}>
-        <Animated.View
-          onLayout={onHeaderLayout}
-          style={[
-            {
-              paddingHorizontal: 14,
-              marginTop: 6,
-              marginBottom: 10,
-              backgroundColor: theme.colors.$surfacePrimary
-            },
-            animatedHeaderStyle
-          ]}>
-          <BorrowProtocolSelector />
-          <Text
-            variant="subtitle1"
-            sx={{ color: '$textSecondary', marginTop: 4 }}>
-            Take a loan against your deposits and repay anytime.
-          </Text>
-        </Animated.View>
+        <View onLayout={onHeaderLayout}>
+          <BorrowSunsetBanner
+            viewOnceKey={ViewOnceKey.BORROW_SUNSET_BANNER_BORROW_TAB}
+            sx={{ marginHorizontal: 16, marginTop: 6, marginBottom: 10 }}
+          />
+          <Animated.View
+            style={[
+              {
+                paddingHorizontal: 14,
+                marginTop: 6,
+                marginBottom: 10,
+                backgroundColor: theme.colors.$surfacePrimary
+              },
+              animatedHeaderStyle
+            ]}>
+            <BorrowProtocolSelector />
+            <Text
+              variant="subtitle1"
+              sx={{ color: '$textSecondary', marginTop: 4 }}>
+              Take a loan against your deposits and repay anytime.
+            </Text>
+          </Animated.View>
+        </View>
         {summary && (
           <BorrowSummaryBanner
             summary={summary}
