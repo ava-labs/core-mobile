@@ -11,10 +11,11 @@ import { BottomTabWrapper } from 'common/components/BlurredBottomWrapper'
 import { Placeholder } from 'common/components/Placeholder'
 import { useFadingHeaderNavigation } from 'common/hooks/useFadingHeaderNavigation'
 import { useFocusEffect } from 'expo-router'
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   LayoutChangeEvent,
   LayoutRectangle,
+  NativeScrollEvent,
   NativeSyntheticEvent,
   Platform
 } from 'react-native'
@@ -123,6 +124,30 @@ export const EarnHomeScreen = (): JSX.Element => {
     hasSeparator: false
   })
 
+  const scrollOffsetsRef = useRef<Record<number, number>>({})
+
+  const handleDepositScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent> | number): void => {
+      scrollOffsetsRef.current[0] =
+        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y
+      onScroll(event)
+    },
+    [onScroll]
+  )
+
+  const handleBorrowScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent> | number): void => {
+      scrollOffsetsRef.current[1] =
+        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y
+      onScroll(event)
+    },
+    [onScroll]
+  )
+
+  useEffect(() => {
+    onScroll(scrollOffsetsRef.current[selectedIndex] ?? 0)
+  }, [selectedIndex, depositHeaderLayout, borrowHeaderLayout, onScroll])
+
   const animatedHeaderStyle = useAnimatedStyle(() => ({
     opacity: 1 - targetHiddenProgress.value
   }))
@@ -175,7 +200,7 @@ export const EarnHomeScreen = (): JSX.Element => {
         title: EarnTab.Deposit,
         component: (
           <DepositTabScreen
-            onScroll={onScroll}
+            onScroll={handleDepositScroll}
             onHeaderLayout={handleDepositHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
@@ -188,7 +213,7 @@ export const EarnHomeScreen = (): JSX.Element => {
         title: EarnTab.Borrow,
         component: (
           <BorrowTabScreen
-            onScroll={onScroll}
+            onScroll={handleBorrowScroll}
             onHeaderLayout={handleBorrowHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
@@ -200,7 +225,8 @@ export const EarnHomeScreen = (): JSX.Element => {
   }, [
     contentContainerStyle,
     animatedHeaderStyle,
-    onScroll,
+    handleDepositScroll,
+    handleBorrowScroll,
     handleDepositHeaderLayout,
     handleBorrowHeaderLayout,
     selectedIndex
