@@ -48,6 +48,10 @@ While Bitrise is offline, `packages/core-mobile/scripts/local-release/` builds r
 - `ios-release.sh <internal|external> <version> <build-number> [--upload]` archives and exports with the local Apple Distribution certificate and provisioning profiles. `--upload` sends the build to App Store Connect after a confirmation prompt.
 - Both scripts expect the env and Google services files fetched by `scripts/getEnvs.sh` and `scripts/getGoogleServices.sh`.
 
+Only James and Gergely currently have the signing keys needed for local builds (the Android upload keystore and the Apple Distribution certificate), so only they can cut a release this way.
+
+This is temporary. We plan to move release builds to a self-hosted runner on an on-prem Mac mini, which will replace the local scripts.
+
 ## Checks on pull requests
 
 GitHub Actions runs `mobile-pr.yml` on PRs to `main`. It runs `yarn install --immutable`, `yarn setup` with `APP_ENV=ci`, `yarn lint --quiet`, `yarn tsc` and `yarn test:coverage`. `mobile-pr-coverage-report.yml` and `codeql-analysis.yml` also run. E2E runs only on Bitrise.
