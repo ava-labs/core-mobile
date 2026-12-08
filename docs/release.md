@@ -48,6 +48,25 @@ While Bitrise is offline, `packages/core-mobile/scripts/local-release/` builds r
 - `ios-release.sh <internal|external> <version> <build-number> [--upload]` archives and exports with the local Apple Distribution certificate and provisioning profiles. `--upload` sends the build to App Store Connect after a confirmation prompt.
 - Both scripts expect the env and Google services files fetched by `scripts/getEnvs.sh` and `scripts/getGoogleServices.sh`.
 
+### Internal builds for QA
+
+QA tests internal builds through TestFlight on iOS and the Play Console internal testing track on Android. Run the scripts with `internal` from `packages/core-mobile`, on a clean checkout of the tag:
+
+```bash
+scripts/local-release/ios-release.sh internal <version> <build-number> --upload
+scripts/local-release/android-release.sh internal <version> <build-number>
+```
+
+- iOS builds scheme `AvaxWalletInternal` (`org.avalabs.avaxwallet.internal`). `--upload` sends it to App Store Connect, and it appears in TestFlight once processing finishes.
+- Android builds `com.avaxwallet.internal`. Upload the signed AAB it prints to Play Console under Test and release > Testing > Internal testing.
+- Internal builds need `.env.internal` and the internal Google services files (`yarn envs`). The first iOS run also needs "Local AppStore" provisioning profiles for the internal app and its notification service extension.
+
+The version and build number are passed by hand, so check them before building:
+
+- The build number must be higher than the last one uploaded for that app. The stores reject a lower or repeated number on upload, so a mistake costs a rebuild rather than a bad release. Find it in the TestFlight tab in App Store Connect (iOS) or the release dashboard in Play Console (Android).
+- Keep Android one higher than iOS for the same build, as Bitrise did.
+- Use the version from the `X.Y.Z-rcN` tag you are building.
+
 Only James and Gergely currently have the signing keys needed for local builds (the Android upload keystore and the Apple Distribution certificate), so only they can cut a release this way.
 
 This is temporary. We plan to move release builds to a self-hosted runner on an on-prem Mac mini, which will replace the local scripts.
