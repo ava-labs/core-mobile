@@ -54,7 +54,10 @@ export const EarnHomeScreen = (): JSX.Element => {
   const isDeveloperMode = useSelector(selectIsDeveloperMode)
   const dispatch = useDispatch()
 
-  const [headerLayout, setHeaderLayout] = useState<
+  const [depositHeaderLayout, setDepositHeaderLayout] = useState<
+    LayoutRectangle | undefined
+  >()
+  const [borrowHeaderLayout, setBorrowHeaderLayout] = useState<
     LayoutRectangle | undefined
   >()
 
@@ -74,9 +77,19 @@ export const EarnHomeScreen = (): JSX.Element => {
     }
   )
 
-  const handleHeaderLayout = useCallback((event: LayoutChangeEvent): void => {
-    setHeaderLayout(event.nativeEvent.layout)
-  }, [])
+  const handleDepositHeaderLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      setDepositHeaderLayout(event.nativeEvent.layout)
+    },
+    []
+  )
+
+  const handleBorrowHeaderLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      setBorrowHeaderLayout(event.nativeEvent.layout)
+    },
+    []
+  )
 
   const animatedNavigationTitleHeaderStyle = useAnimatedStyle(() => {
     const progress = selectedSegmentIndex.value
@@ -105,7 +118,8 @@ export const EarnHomeScreen = (): JSX.Element => {
 
   const { onScroll, targetHiddenProgress } = useFadingHeaderNavigation({
     header: header,
-    targetLayout: headerLayout,
+    targetLayout:
+      selectedIndex === 0 ? depositHeaderLayout : borrowHeaderLayout,
     hasSeparator: false
   })
 
@@ -162,7 +176,7 @@ export const EarnHomeScreen = (): JSX.Element => {
         component: (
           <DepositTabScreen
             onScroll={onScroll}
-            onHeaderLayout={handleHeaderLayout}
+            onHeaderLayout={handleDepositHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
             isActive={selectedIndex === 0}
@@ -175,7 +189,7 @@ export const EarnHomeScreen = (): JSX.Element => {
         component: (
           <BorrowTabScreen
             onScroll={onScroll}
-            onHeaderLayout={handleHeaderLayout}
+            onHeaderLayout={handleBorrowHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
             isActive={selectedIndex === 1}
@@ -187,7 +201,8 @@ export const EarnHomeScreen = (): JSX.Element => {
     contentContainerStyle,
     animatedHeaderStyle,
     onScroll,
-    handleHeaderLayout,
+    handleDepositHeaderLayout,
+    handleBorrowHeaderLayout,
     selectedIndex
   ])
 
