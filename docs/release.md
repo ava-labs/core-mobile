@@ -40,6 +40,14 @@ Triggers for Bitrise builds are set in the Bitrise UI. `bitrise.yml` does not de
 - The manual GitHub workflow `bitrise-envs-sync.yml` pushes them to Bitrise.
 - `packages/core-mobile/scripts/bitrise/setEnv.sh` copies `.env.{production|internal}[.e2e]` to `.env`. It also picks the internal or external Google services files.
 
+## Local builds
+
+While Bitrise is offline, `packages/core-mobile/scripts/local-release/` builds release artifacts on a developer machine from a clean checkout of the release tag.
+
+- `android-release.sh <internal|external> <version> <build-number>` builds the AAB and signs it with the Play upload key. The keystore is read from `~/core-signing/core-upload.jks` and its password from the login keychain (`core-android-upload-key`). The upload to Play Console is manual.
+- `ios-release.sh <internal|external> <version> <build-number> [--upload]` archives and exports with the local Apple Distribution certificate and provisioning profiles. `--upload` sends the build to App Store Connect after a confirmation prompt.
+- Both scripts expect the env and Google services files fetched by `scripts/getEnvs.sh` and `scripts/getGoogleServices.sh`.
+
 ## Checks on pull requests
 
 GitHub Actions runs `mobile-pr.yml` on PRs to `main`. It runs `yarn install --immutable`, `yarn setup` with `APP_ENV=ci`, `yarn lint --quiet`, `yarn tsc` and `yarn test:coverage`. `mobile-pr-coverage-report.yml` and `codeql-analysis.yml` also run. E2E runs only on Bitrise.
