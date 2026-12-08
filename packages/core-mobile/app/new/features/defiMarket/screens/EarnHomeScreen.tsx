@@ -11,10 +11,11 @@ import { BottomTabWrapper } from 'common/components/BlurredBottomWrapper'
 import { Placeholder } from 'common/components/Placeholder'
 import { useFadingHeaderNavigation } from 'common/hooks/useFadingHeaderNavigation'
 import { useFocusEffect } from 'expo-router'
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   LayoutChangeEvent,
   LayoutRectangle,
+  NativeScrollEvent,
   NativeSyntheticEvent,
   Platform
 } from 'react-native'
@@ -54,7 +55,10 @@ export const EarnHomeScreen = (): JSX.Element => {
   const isDeveloperMode = useSelector(selectIsDeveloperMode)
   const dispatch = useDispatch()
 
-  const [headerLayout, setHeaderLayout] = useState<
+  const [depositHeaderLayout, setDepositHeaderLayout] = useState<
+    LayoutRectangle | undefined
+  >()
+  const [borrowHeaderLayout, setBorrowHeaderLayout] = useState<
     LayoutRectangle | undefined
   >()
 
@@ -74,9 +78,19 @@ export const EarnHomeScreen = (): JSX.Element => {
     }
   )
 
-  const handleHeaderLayout = useCallback((event: LayoutChangeEvent): void => {
-    setHeaderLayout(event.nativeEvent.layout)
-  }, [])
+  const handleDepositHeaderLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      setDepositHeaderLayout(event.nativeEvent.layout)
+    },
+    []
+  )
+
+  const handleBorrowHeaderLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      setBorrowHeaderLayout(event.nativeEvent.layout)
+    },
+    []
+  )
 
   const animatedNavigationTitleHeaderStyle = useAnimatedStyle(() => {
     const progress = selectedSegmentIndex.value
@@ -105,9 +119,34 @@ export const EarnHomeScreen = (): JSX.Element => {
 
   const { onScroll, targetHiddenProgress } = useFadingHeaderNavigation({
     header: header,
-    targetLayout: headerLayout,
+    targetLayout:
+      selectedIndex === 0 ? depositHeaderLayout : borrowHeaderLayout,
     hasSeparator: false
   })
+
+  const scrollOffsetsRef = useRef<Record<number, number>>({})
+
+  const handleDepositScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent> | number): void => {
+      scrollOffsetsRef.current[0] =
+        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y
+      onScroll(event)
+    },
+    [onScroll]
+  )
+
+  const handleBorrowScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent> | number): void => {
+      scrollOffsetsRef.current[1] =
+        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y
+      onScroll(event)
+    },
+    [onScroll]
+  )
+
+  useEffect(() => {
+    onScroll(scrollOffsetsRef.current[selectedIndex] ?? 0)
+  }, [selectedIndex, depositHeaderLayout, borrowHeaderLayout, onScroll])
 
   const animatedHeaderStyle = useAnimatedStyle(() => ({
     opacity: 1 - targetHiddenProgress.value
@@ -161,8 +200,8 @@ export const EarnHomeScreen = (): JSX.Element => {
         title: EarnTab.Deposit,
         component: (
           <DepositTabScreen
-            onScroll={onScroll}
-            onHeaderLayout={handleHeaderLayout}
+            onScroll={handleDepositScroll}
+            onHeaderLayout={handleDepositHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
             isActive={selectedIndex === 0}
@@ -174,8 +213,8 @@ export const EarnHomeScreen = (): JSX.Element => {
         title: EarnTab.Borrow,
         component: (
           <BorrowTabScreen
-            onScroll={onScroll}
-            onHeaderLayout={handleHeaderLayout}
+            onScroll={handleBorrowScroll}
+            onHeaderLayout={handleBorrowHeaderLayout}
             animatedHeaderStyle={animatedHeaderStyle}
             containerStyle={contentContainerStyle}
             isActive={selectedIndex === 1}
@@ -186,8 +225,10 @@ export const EarnHomeScreen = (): JSX.Element => {
   }, [
     contentContainerStyle,
     animatedHeaderStyle,
-    onScroll,
-    handleHeaderLayout,
+    handleDepositScroll,
+    handleBorrowScroll,
+    handleDepositHeaderLayout,
+    handleBorrowHeaderLayout,
     selectedIndex
   ])
 

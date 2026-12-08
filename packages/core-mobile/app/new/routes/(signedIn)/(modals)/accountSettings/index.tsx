@@ -10,6 +10,10 @@ import {
   View
 } from '@avalabs/k2-alpine'
 import { AppUpdateBanner } from 'common/components/AppUpdateBanner'
+import {
+  BorrowSunsetBanner,
+  useIsBorrowSunsetBannerVisible
+} from 'common/components/BorrowSunsetBanner'
 import { ScrollScreen } from 'common/components/ScrollScreen'
 import { Space } from 'common/components/Space'
 import { VisibilityBarButton } from 'common/components/VisibilityBarButton'
@@ -39,6 +43,7 @@ import {
 import { onAppLocked, setIsLocked, setWalletState } from 'store/app/slice'
 import { WalletState } from 'store/app/types'
 import { manualLockStore } from 'features/accountSettings/store'
+import { ViewOnceKey } from 'store/viewOnce'
 
 const AccountSettingsScreen = (): JSX.Element => {
   const { deleteWallet } = useDeleteWallet()
@@ -52,6 +57,9 @@ const AccountSettingsScreen = (): JSX.Element => {
   const { navigate } = useRouter()
   const { avatar } = useAvatar()
   const appUpdateStatus = useAppUpdateStatus()
+  const isBorrowSunsetBannerVisible = useIsBorrowSunsetBannerVisible(
+    ViewOnceKey.BORROW_SUNSET_BANNER_SETTINGS
+  )
   const { openUrl } = useInAppBrowser()
 
   const handleLockWallet = useCallback((): void => {
@@ -157,10 +165,13 @@ const AccountSettingsScreen = (): JSX.Element => {
           // subtree on that transition, forcing a clean layout pass so the rows
           // are positioned below the banner. The banner keeps its dynamic,
           // content-driven height.
-          key={
-            appUpdateStatus?.needsUpdate ? 'settings-with-banner' : 'settings'
-          }
+          key={`settings-update-${
+            appUpdateStatus?.needsUpdate === true
+          }-borrowSunset-${isBorrowSunsetBannerVisible}`}
           sx={{ gap: 24, paddingHorizontal: 16 }}>
+          <BorrowSunsetBanner
+            viewOnceKey={ViewOnceKey.BORROW_SUNSET_BANNER_SETTINGS}
+          />
           {renderAppUpdateBanner()}
           <View sx={{ gap: 12 }}>
             {/* Testnet mode */}
