@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Local stand-in for the Bitrise `ios` / `ios-internal` workflows while Bitrise is offline.
+# Local stand-in for the Bitrise `ios` / `ios-internal` workflows.
 # Archives with automatic (development) signing, then exports with the local Apple Distribution cert and
-# hand-made "Local AppStore ..." profiles (found by bundle ID), because the account lacks cloud-managed distribution access.
+# hand-made "Local AppStore ..." profiles (found by bundle ID).
 #
 # Usage (from packages/core-mobile, on a clean checkout of the release tag):
 #   scripts/local-release/ios-release.sh <internal|external> <version> <build-number> [--upload] [--skip-install]
@@ -69,7 +69,7 @@ OUT=build/local-release/$SCHEME-$VERSION-$BUILD_NUMBER
 ARCHIVE=$OUT/$SCHEME.xcarchive
 mkdir -p "$OUT"
 
-# The Release configs pin manual "Bitrise iOS app-store" profiles, which died with the revoked certs.
+# The Release configs pin manual "Bitrise iOS app-store" profiles, which local machines do not have.
 # Override to automatic signing via -xcconfig instead of editing project.pbxproj; xcodebuild's
 # command-line settings cannot express the [sdk=iphoneos*] conditions the project uses.
 SIGNING_XCCONFIG=$OUT/signing.xcconfig

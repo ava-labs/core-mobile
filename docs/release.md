@@ -42,7 +42,7 @@ Triggers for Bitrise builds are set in the Bitrise UI. `bitrise.yml` does not de
 
 ## Local builds
 
-While Bitrise is offline, `packages/core-mobile/scripts/local-release/` builds release artifacts on a developer machine from a clean checkout of the release tag.
+`packages/core-mobile/scripts/local-release/` builds release artifacts on a developer machine from a clean checkout of the release tag.
 
 - `android-release.sh <internal|external> <version> <build-number>` builds the AAB and signs it with the Play upload key. The keystore is read from `~/core-signing/core-upload.jks` and its password from the login keychain (`core-android-upload-key`). The upload to Play Console is manual.
 - `ios-release.sh <internal|external> <version> <build-number> [--upload]` archives and exports with the local Apple Distribution certificate and provisioning profiles. `--upload` sends the build to App Store Connect after a confirmation prompt.
@@ -67,9 +67,7 @@ The version and build number are passed by hand, so check them before building:
 - Keep Android one higher than iOS for the same build, as Bitrise did.
 - Use the version from the `X.Y.Z-rcN` tag you are building.
 
-Only James and Gergely currently have the signing keys needed for local builds (the Android upload keystore and the Apple Distribution certificate), so only they can cut a release this way.
-
-This is temporary. We plan to move release builds to a self-hosted runner on an on-prem Mac mini, which will replace the local scripts.
+Local builds need the signing keys (the Android upload keystore and the Apple Distribution certificate), which only a few team members hold.
 
 ## Checks on pull requests
 

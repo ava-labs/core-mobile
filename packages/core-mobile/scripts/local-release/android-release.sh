@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local stand-in for the Bitrise `android` / `android-internal` workflows while Bitrise is offline.
+# Local stand-in for the Bitrise `android` / `android-internal` workflows.
 # Builds the release AAB and signs it with the Play upload key; the upload to Play Console is manual.
 # Expects the keystore at ~/core-signing/core-upload.jks and its password in the login keychain
 # under the service name core-android-upload-key.
