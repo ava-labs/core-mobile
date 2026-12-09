@@ -121,9 +121,9 @@ export const useAaveAvailableMarkets = ({
                   bigIntToBig(totalSupply),
                   decimals
                 )
-                const supplyCapReached = formattedTotalDeposits.gte(
-                  bigIntToBig(market.supplyCap)
-                )
+                const supplyCapReached =
+                  market.supplyCap > 0n &&
+                  formattedTotalDeposits.gte(bigIntToBig(market.supplyCap))
 
                 const { historicalApyPercent, historicalBorrowApyPercent } =
                   parseAaveApyHistory(apyHistory.supply, apyHistory.borrow)

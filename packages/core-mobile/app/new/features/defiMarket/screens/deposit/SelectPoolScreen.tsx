@@ -84,10 +84,12 @@ export const SelectPoolScreen = (): JSX.Element => {
           label: 'Deposits'
         }
       ]
+      const isFull = item.supplyCapReached
       return (
         <TouchableOpacity
           testID={`protocol__${item.marketName}`}
           sx={{ marginHorizontal: 16, marginTop: 10 }}
+          disabled={isFull}
           onPress={() => handleSelectPool(item)}>
           <View
             sx={{
@@ -96,50 +98,64 @@ export const SelectPoolScreen = (): JSX.Element => {
               paddingVertical: 12,
               backgroundColor: colors.$surfaceSecondary,
               borderRadius: 18,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12
+              gap: 8
             }}>
-            <DefiMarketLogo
-              marketName={item.marketName}
-              networkLogoUri={item.network.logoUri}
-            />
             <View
               sx={{
-                marginLeft: 15,
-                flex: 1,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 10
+                gap: 12,
+                opacity: isFull ? 0.4 : 1
               }}>
-              {data.map((entry, index) => (
-                <View
-                  key={index}
-                  sx={{
-                    flex: 1,
-                    alignItems:
-                      index === data.length - 1 ? 'flex-end' : 'flex-start'
-                  }}>
-                  <Text
-                    variant="body2"
+              <DefiMarketLogo
+                marketName={item.marketName}
+                networkLogoUri={item.network.logoUri}
+              />
+              <View
+                sx={{
+                  marginLeft: 15,
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10
+                }}>
+                {data.map((entry, index) => (
+                  <View
+                    key={index}
                     sx={{
-                      color: colors.$textPrimary,
-                      fontFamily: 'Inter-Medium'
+                      flex: 1,
+                      alignItems:
+                        index === data.length - 1 ? 'flex-end' : 'flex-start'
                     }}>
-                    {entry.value}
-                  </Text>
-                  <Text
-                    variant="subtitle2"
-                    sx={{
-                      color: colors.$textSecondary,
-                      fontFamily: 'Inter-Medium'
-                    }}>
-                    {entry.label}
-                  </Text>
-                </View>
-              ))}
+                    <Text
+                      variant="body2"
+                      sx={{
+                        color: colors.$textPrimary,
+                        fontFamily: 'Inter-Medium'
+                      }}>
+                      {entry.value}
+                    </Text>
+                    <Text
+                      variant="subtitle2"
+                      sx={{
+                        color: colors.$textSecondary,
+                        fontFamily: 'Inter-Medium'
+                      }}>
+                      {entry.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              <Icons.Navigation.ChevronRight color={colors.$textSecondary} />
             </View>
-            <Icons.Navigation.ChevronRight color={colors.$textSecondary} />
+            {isFull && (
+              <Text
+                testID={`protocol__${item.marketName}__full`}
+                variant="caption"
+                sx={{ color: colors.$textSecondary }}>
+                This pool is full and not available for new deposits
+              </Text>
+            )}
           </View>
         </TouchableOpacity>
       )
