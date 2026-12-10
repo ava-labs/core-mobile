@@ -42,7 +42,6 @@ cd "$(dirname "$0")/../.."
 [[ -f $KEYSTORE ]] || die "upload keystore not found at $KEYSTORE"
 KSPASS=$(security find-generic-password -s core-android-upload-key -w 2>/dev/null) ||
   die "no keychain item 'core-android-upload-key'; add it with: security add-generic-password -a \"\$USER\" -s core-android-upload-key -w"
-export KSPASS
 JAVA_HOME=$(/usr/libexec/java_home -v 17) || die "Java 17 not installed"
 export JAVA_HOME
 [[ $(node -v) == v20.* ]] || echo "warning: node $(node -v); Bitrise built with 20.19" >&2
@@ -80,7 +79,8 @@ UNSIGNED=android/app/build/outputs/bundle/$FLAVOR_DIR/app-$FLAVOR-release.aab
 SIGNED=$OUT/$APP_ID-$VERSION-$BUILD_NUMBER.aab
 
 echo "==> signing with upload key"
-jarsigner -keystore "$KEYSTORE" -storepass:env KSPASS -keypass:env KSPASS \
+# KSPASS is deliberately not exported: only jarsigner gets it, not yarn/gradle subprocesses.
+KSPASS=$KSPASS jarsigner -keystore "$KEYSTORE" -storepass:env KSPASS -keypass:env KSPASS \
   -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$SIGNED" "$UNSIGNED" "$KEY_ALIAS" >"$OUT/sign.log" 2>&1 ||
   { cat "$OUT/sign.log"; die "signing failed"; }
 jarsigner -verify "$SIGNED" >/dev/null || die "signature does not verify"
