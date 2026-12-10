@@ -60,10 +60,10 @@ if [[ $SKIP_INSTALL == false ]]; then
   (cd ios && bundle exec pod install)
 fi
 
-# Mirrors scripts/bitrise/setiOSVersion.sh; the version bump is reverted on exit so the checkout stays clean.
+# Mirrors scripts/bitrise/setiOSVersion.sh; ios/ is reverted on exit so the checkout stays clean.
+# The trap goes first so a failure partway through the bump is still rolled back.
+trap 'git checkout -- ios' EXIT
 (cd ios && xcrun agvtool new-version -all "$BUILD_NUMBER" >/dev/null && xcrun agvtool new-marketing-version "$VERSION" >/dev/null)
-VERSIONED_FILES=$(git diff --name-only --relative -- ios)
-trap 'git checkout -- $VERSIONED_FILES' EXIT
 
 OUT=build/local-release/$SCHEME-$VERSION-$BUILD_NUMBER
 ARCHIVE=$OUT/$SCHEME.xcarchive
