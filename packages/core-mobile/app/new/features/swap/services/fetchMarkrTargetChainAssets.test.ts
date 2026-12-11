@@ -63,6 +63,10 @@ describe('fetchMarkrTargetChainAssets', () => {
     queryClient.clear()
   })
 
+  afterEach(() => {
+    queryClient.clear()
+  })
+
   it('calls getV2Tokens with the target chain, page, and limit', async () => {
     mockedGetV2Tokens.mockResolvedValue(
       mockResponse({ tokens: [], currentPage: 1, totalPages: 1 })

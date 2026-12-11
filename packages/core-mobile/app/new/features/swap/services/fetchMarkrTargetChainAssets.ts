@@ -58,6 +58,7 @@ const targetChainAssetsQueryOptions = ({
   queryKey: readonly unknown[]
   queryFn: () => Promise<GetTargetChainAssetsResult>
   staleTime: number
+  gcTime: number
 } => ({
   queryKey: [
     ReactQueryKeys.FUSION_MARKR_TARGET_CHAIN_ASSETS,
@@ -68,7 +69,9 @@ const targetChainAssetsQueryOptions = ({
   ],
   queryFn: () =>
     requestTargetChainAssets({ targetChainId, page, limit, search }),
-  staleTime: STALE_TIME
+  staleTime: STALE_TIME,
+  // The app default gcTime is Infinity; drop old searches once they are stale.
+  gcTime: STALE_TIME
 })
 
 /**
