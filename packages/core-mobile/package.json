@@ -41,7 +41,7 @@
     "@avalabs/crypto-nitro": "0.3.2",
     "@avalabs/crypto-sdk": "1.0.2",
     "@avalabs/evm-module": "5.0.3",
-    "@avalabs/fusion-sdk": "0.28.3",
+    "@avalabs/fusion-sdk": "0.29.0",
     "@avalabs/glacier-sdk": "4.0.0-alpha.1",
     "@avalabs/hw-app-avalanche": "2.1.0",
     "@avalabs/k2-alpine": "workspace:*",

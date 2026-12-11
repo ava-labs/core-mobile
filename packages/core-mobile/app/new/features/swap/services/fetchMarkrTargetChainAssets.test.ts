@@ -1,7 +1,20 @@
 import { TokenType as FusionTokenType } from '@avalabs/fusion-sdk'
 import type { Caip2ChainId } from '@avalabs/fusion-sdk'
 import { getV2Tokens } from 'utils/api/generated/tokenAggregator/aggregatorApi.client'
-import { fetchMarkrTargetChainAssets } from './fetchMarkrTargetChainAssets'
+import { queryClient } from 'contexts/ReactQueryProvider'
+import {
+  fetchMarkrTargetChainAssets,
+  prefetchMarkrTargetChainAssets
+} from './fetchMarkrTargetChainAssets'
+
+jest.mock('contexts/ReactQueryProvider', () => {
+  const { QueryClient } = jest.requireActual('@tanstack/react-query')
+  return {
+    queryClient: new QueryClient({
+      defaultOptions: { queries: { retry: false } }
+    })
+  }
+})
 
 jest.mock('utils/api/generated/tokenAggregator/aggregatorApi.client', () => ({
   getV2Tokens: jest.fn()
@@ -47,6 +60,7 @@ const cChain = 'eip155:43114' as Caip2ChainId
 describe('fetchMarkrTargetChainAssets', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    queryClient.clear()
   })
 
   it('calls getV2Tokens with the target chain, page, and limit', async () => {
@@ -220,5 +234,59 @@ describe('fetchMarkrTargetChainAssets', () => {
 
     expect(result.assets).toEqual([])
     expect(result.meta.hasMore).toBe(false)
+  })
+
+  it('reuses the cached response for the same chain, page, limit and search', async () => {
+    mockedGetV2Tokens.mockResolvedValue(
+      mockResponse({ tokens: [apiToken()], currentPage: 1, totalPages: 1 })
+    )
+    const params = { targetChainId: cChain, page: 1, limit: 50 }
+
+    const first = await fetchMarkrTargetChainAssets(params)
+    const second = await fetchMarkrTargetChainAssets(params)
+
+    expect(mockedGetV2Tokens).toHaveBeenCalledTimes(1)
+    expect(second).toEqual(first)
+  })
+
+  it('fetches again when the search changes', async () => {
+    mockedGetV2Tokens.mockResolvedValue(
+      mockResponse({ tokens: [], currentPage: 1, totalPages: 1 })
+    )
+
+    await fetchMarkrTargetChainAssets({
+      targetChainId: cChain,
+      page: 1,
+      limit: 50
+    })
+    await fetchMarkrTargetChainAssets({
+      targetChainId: cChain,
+      page: 1,
+      limit: 50,
+      search: { type: 'keyword', value: 'usdc' }
+    })
+
+    expect(mockedGetV2Tokens).toHaveBeenCalledTimes(2)
+  })
+
+  it('serves the first page from the prefetched cache', async () => {
+    mockedGetV2Tokens.mockResolvedValue(
+      mockResponse({ tokens: [apiToken()], currentPage: 1, totalPages: 1 })
+    )
+
+    await prefetchMarkrTargetChainAssets(cChain)
+    const result = await fetchMarkrTargetChainAssets({
+      targetChainId: cChain,
+      page: 1,
+      limit: 100
+    })
+
+    expect(mockedGetV2Tokens).toHaveBeenCalledTimes(1)
+    expect(mockedGetV2Tokens.mock.calls[0]?.[0]?.query).toEqual({
+      caip2Id: cChain,
+      page: 1,
+      limit: 100
+    })
+    expect(result.assets).toHaveLength(1)
   })
 })
