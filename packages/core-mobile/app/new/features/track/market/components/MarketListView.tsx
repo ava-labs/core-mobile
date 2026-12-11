@@ -116,10 +116,11 @@ export const MarketListView = memo(
   (prevProps, nextProps) => {
     return (
       prevProps.token.id === nextProps.token.id &&
-      (prevProps.formattedPrice === nextProps.formattedPrice ||
-        prevProps.formattedPriceChange === nextProps.formattedPriceChange ||
-        prevProps.formattedPercentChange === nextProps.formattedPercentChange ||
-        prevProps.isFavorite === nextProps.isFavorite)
+      prevProps.formattedPrice === nextProps.formattedPrice &&
+      prevProps.formattedPriceChange === nextProps.formattedPriceChange &&
+      prevProps.formattedPercentChange === nextProps.formattedPercentChange &&
+      prevProps.status === nextProps.status &&
+      prevProps.isFavorite === nextProps.isFavorite
     )
   }
 )
