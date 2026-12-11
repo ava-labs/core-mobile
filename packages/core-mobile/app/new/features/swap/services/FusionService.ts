@@ -196,6 +196,9 @@ class FusionService implements IFusionService {
       this.#transferManager = await createTransferManager({
         environment: config.environment,
         fetch: config.fetch,
+        // Keep waiting for slow services instead of dropping them after the
+        // SDK's 10s default; init still runs in parallel.
+        serviceInitializationTimeoutMs: 0,
         serviceInitializers: initializers as [
           ServiceInitializer,
           ...ServiceInitializer[]

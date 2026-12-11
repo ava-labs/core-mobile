@@ -548,7 +548,7 @@ __metadata:
     "@avalabs/crypto-nitro": 0.3.2
     "@avalabs/crypto-sdk": 1.0.2
     "@avalabs/evm-module": 5.0.3
-    "@avalabs/fusion-sdk": 0.28.3
+    "@avalabs/fusion-sdk": 0.29.0
     "@avalabs/glacier-sdk": 4.0.0-alpha.1
     "@avalabs/hw-app-avalanche": 2.1.0
     "@avalabs/k2-alpine": "workspace:*"
@@ -976,9 +976,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@avalabs/fusion-sdk@npm:0.28.3":
-  version: 0.28.3
-  resolution: "@avalabs/fusion-sdk@npm:0.28.3"
+"@avalabs/fusion-sdk@npm:0.29.0":
+  version: 0.29.0
+  resolution: "@avalabs/fusion-sdk@npm:0.29.0"
   dependencies:
     "@bitcoinerlab/secp256k1": ^1.2.0
     "@layerzerolabs/lz-v2-utilities": ^3.0.17
@@ -995,7 +995,7 @@ __metadata:
     "@solana/kit": ^5.0.0 || ^6.0.0
     viem: ^2.38.0
     zod: ^4.1.0
-  checksum: 7183d1e63d4c32d3dd3ddedacbd3e7d1bba0bb86cbae04093ff61e42196af1a24e8e817385ec39575aec1f814647dcdb7e131ae9aeb442142550de3e4fb33ae2
+  checksum: a8ccb8f895e2b220846d7b535c94172d9285489fe015c4d208dbe1395601a1534ade0bc57891de60ee47af5656af9e4618a6dce2f4789d4ecee507cf13f2e39b
   languageName: node
   linkType: hard
 
@@ -36951,7 +36951,7 @@ __metadata:
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 72bd18746eafd93f9eaffe805be40056893830c38705f22ec7aece125650579a8e574a00419b769e759b65f6992f666e8224eed82d932b7a875c5bd6c55d329e
+  checksum: ed4fdd8cf693d5662bf49b21923f755ac9a68e67dd4cbe4b6f4360dfa45744eca4d3a9f69c7a795b1c80d84667f4ef1ea908f63e4371c6dd0c62a9e0fcfba998
   languageName: node
   linkType: hard
 
