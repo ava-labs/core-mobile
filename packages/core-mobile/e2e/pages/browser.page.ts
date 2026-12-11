@@ -22,10 +22,6 @@ class BrowserPage {
     return selectors.getById(browserLoc.browserUrlText)
   }
 
-  get discoverTitle() {
-    return selectors.getById(browserLoc.discoverTitle)
-  }
-
   get searchBar() {
     return selectors.getById(browserLoc.searchBar)
   }
@@ -70,20 +66,8 @@ class BrowserPage {
     return selectors.getById(browserLoc.urlMenuTrigger)
   }
 
-  get blazeEcosystemCarouselItem() {
-    return selectors.getById(browserLoc.blazeEcosystemCarouselItem)
-  }
-
-  get learnCarouselItem0() {
-    return selectors.getById(browserLoc.learnCarouselItem0)
-  }
-
   get suggestedItem0() {
     return selectors.getById(browserLoc.suggestedItem0)
-  }
-
-  get trendingProjectsTitle() {
-    return selectors.getById(browserLoc.trendingProjectsTitle)
   }
 
   get clearAllHistoryBtn() {
@@ -108,10 +92,6 @@ class BrowserPage {
 
   get browserHistoryItem() {
     return selectors.getById(browserLoc.browserHistoryItem)
-  }
-
-  get openTrendingProjectBtn() {
-    return selectors.getById(browserLoc.openTrendingProjectBtn)
   }
 
   async goToUrl(url: string) {
@@ -216,67 +196,8 @@ class BrowserPage {
     await actions.tap(this.closeTabBtn)
   }
 
-  async tapBlazeEcosystemCarouselItem(maxSwipes = 15) {
-    await actions.waitFor(this.discoverTitle)
-    for (let i = 0; i < maxSwipes; i++) {
-      if (await actions.getVisible(this.blazeEcosystemCarouselItem)) {
-        await actions.tap(this.blazeEcosystemCarouselItem)
-        return
-      }
-      await this.swipeCarouselLeft()
-      await actions.delay(500)
-    }
-    throw new Error('blazeEcosystemCarouselItem not found after scrolling')
-  }
-
-  private async swipeCarouselLeft(): Promise<void> {
-    const { width, height } = await driver.getWindowSize()
-    await driver.performActions([
-      {
-        type: 'pointer',
-        id: 'finger1',
-        parameters: { pointerType: 'touch' },
-        actions: [
-          {
-            type: 'pointerMove',
-            duration: 0,
-            x: Math.round(width * 0.8),
-            y: Math.round(height * 0.4)
-          },
-          { type: 'pointerDown', button: 0 },
-          { type: 'pause', duration: 100 },
-          {
-            type: 'pointerMove',
-            duration: 300,
-            x: Math.round(width * 0.2),
-            y: Math.round(height * 0.4)
-          },
-          { type: 'pointerUp', button: 0 }
-        ]
-      }
-    ])
-  }
-
-  async tapFirstLearnItem() {
-    await actions.dragAndDrop(this.trendingProjectsTitle, [0, -1500])
-    await actions.tap(this.learnCarouselItem0)
-  }
-
   async tapFirstSuggestedItem() {
     await actions.tap(this.suggestedItem0)
-  }
-
-  async tapTrendingProjectOpenBtn() {
-    await actions.dragAndDrop(this.trendingProjectsTitle, [0, -1000])
-    const items = ['Core web', 'Off The Grid', 'yellow ket']
-    for (const item of items) {
-      const button = selectors.getById(`trending_project_open_btn__${item}`)
-      if (await actions.getVisible(button)) {
-        await actions.tap(button)
-        return
-      }
-    }
-    throw new Error('trending project not found')
   }
 
   async openNewTabViaMenu() {
@@ -303,9 +224,9 @@ class BrowserPage {
     await actions.waitFor(this.noHistory)
   }
 
-  async verifyBrowserDiscoveryScreen() {
-    await actions.waitFor(this.searchBar)
-    await actions.waitFor(this.discoverTitle)
+  async verifyBrowserEmptyTab() {
+    await actions.waitForDisplayed(this.searchBar)
+    await actions.waitForNotVisible(this.myWebview)
   }
 
   async verifyHistoryScreen() {

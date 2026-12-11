@@ -58,7 +58,7 @@ jest.mock('store/browser/slices/tabs', () => ({
   addTab: () => ({ type: 'browser/addTab' }),
   goBackward: () => ({ type: 'browser/goBackward' }),
   goForward: () => ({ type: 'browser/goForward' }),
-  goToDiscoverPage: () => ({ type: 'browser/goToDiscoverPage' }),
+  goToEmptyTab: () => ({ type: 'browser/goToEmptyTab' }),
   updateActiveHistoryForTab: (p: unknown) => ({
     type: 'browser/updateActiveHistoryForTab',
     payload: p
