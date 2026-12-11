@@ -4,7 +4,7 @@ import { History } from 'store/browser/types'
 import {
   goBackward,
   goForward,
-  goToDiscoverPage,
+  goToEmptyTab,
   selectActiveTab,
   updateActiveHistoryForTab
 } from './slices/tabs'
@@ -91,7 +91,7 @@ export const addBrowserListener = (startListening: AppStartListening): void => {
   })
 
   startListening({
-    actionCreator: goToDiscoverPage,
+    actionCreator: goToEmptyTab,
     effect: async (_, listenerApi) => {
       const state = listenerApi.getState()
       const activeTab = selectActiveTab(state)

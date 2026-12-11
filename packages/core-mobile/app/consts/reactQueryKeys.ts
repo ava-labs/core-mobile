@@ -21,9 +21,6 @@ export enum ReactQueryKeys {
   WATCHLIST_TOKEN_SEARCH = 'watchlistTokenSearch',
   LAST_TRANSACTED_ERC20_NETWORKS = 'lastTransactedErc20Networks',
 
-  FEATURED_PROJECTS = 'featuredProjects',
-  FEATURED_EDUCATION_ARTICLES = 'featuredEducationArticles',
-  ECOSYSTEM_PROJECTS = 'ecosystemProjects',
   FAVORITE_PROJECTS = 'favoriteProjects',
 
   // seedless

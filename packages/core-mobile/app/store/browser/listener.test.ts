@@ -5,7 +5,7 @@ import {
   addHistoryForActiveTab,
   goBackward,
   goForward,
-  goToDiscoverPage
+  goToEmptyTab
 } from './slices/tabs'
 import { addBrowserListener } from './listener'
 
@@ -66,7 +66,7 @@ describe('browser listener', () => {
     ).toBe('https://example.com/b')
   })
 
-  it('goToDiscoverPage sets activeHistoryIndex=-1 and clears activeHistory', () => {
+  it('returns to an empty tab without losing forward history', () => {
     const store = setupStore()
 
     store.dispatch(
@@ -77,13 +77,22 @@ describe('browser listener', () => {
       state.tabs.entities[state.tabs.activeTabId]?.activeHistoryIndex
     ).toBe(0)
 
-    store.dispatch(goToDiscoverPage())
+    store.dispatch(goToEmptyTab())
     state = store.getState().browser
     expect(
       state.tabs.entities[state.tabs.activeTabId]?.activeHistoryIndex
     ).toBe(-1)
-    expect(state.tabs.entities[state.tabs.activeTabId]?.activeHistory).toBe(
-      undefined
-    )
+    expect(
+      state.tabs.entities[state.tabs.activeTabId]?.activeHistory
+    ).toBeUndefined()
+
+    store.dispatch(goForward())
+    state = store.getState().browser
+    expect(
+      state.tabs.entities[state.tabs.activeTabId]?.activeHistoryIndex
+    ).toBe(0)
+    expect(
+      state.tabs.entities[state.tabs.activeTabId]?.activeHistory?.url
+    ).toBe('https://example.com/a')
   })
 })

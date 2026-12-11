@@ -314,6 +314,11 @@ export const BrowserControls = (): ReactNode => {
 
       <KeyboardStickyView
         style={{
+          position: 'absolute',
+          // The keyboard offsets translate the bar up from the browser's bottom edge.
+          top: '100%',
+          left: 0,
+          right: 0,
           zIndex: 11
         }}
         offset={{

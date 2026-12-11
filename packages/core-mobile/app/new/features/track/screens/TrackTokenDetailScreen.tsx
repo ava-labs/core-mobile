@@ -49,6 +49,7 @@ import { useDebouncedCallback } from 'use-debounce'
 import { getDomainFromUrl } from 'utils/getDomainFromUrl/getDomainFromUrl'
 import { isPositiveNumber } from 'utils/isPositiveNumber/isPositiveNumber'
 import { formatLargeCurrency } from 'utils/Utils'
+import { formatNumber } from 'utils/formatNumber/formatNumber'
 import { useTrackTokenActions } from '../hooks/useTrackTokenActions'
 
 const MAX_VALUE_WIDTH = '80%'
@@ -289,14 +290,14 @@ const TrackTokenDetailScreen = (): JSX.Element => {
     if (isPositiveNumber(tokenInfo?.marketCirculatingSupply)) {
       data.push({
         title: 'Available supply',
-        value: formatMarketNumbers(tokenInfo.marketCirculatingSupply)
+        value: formatNumber(tokenInfo.marketCirculatingSupply)
       })
     }
 
     if (isPositiveNumber(tokenInfo?.marketTotalSupply)) {
       data.push({
         title: 'Total supply',
-        value: formatMarketNumbers(tokenInfo.marketTotalSupply)
+        value: formatNumber(tokenInfo.marketTotalSupply)
       })
     }
 
