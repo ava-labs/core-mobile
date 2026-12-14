@@ -1,6 +1,6 @@
 /**
  * WSR-PERM-005: Security & privacy exposes a "Token approvals" row that opens
- * Core's own revoke-access tool (test.core.app in developer mode).
+ * Core's own revoke-access tool in Core's browser.
  */
 import React from 'react'
 import renderer, { act } from 'react-test-renderer'
@@ -24,14 +24,18 @@ jest.mock('common/components/ScrollScreen', () => ({
   ScrollScreen: ({ children }: { children: React.ReactNode }) => children
 }))
 
-const mockOpenUrl = jest.fn(() => Promise.resolve())
-jest.mock('common/hooks/useInAppBrowser', () => ({
-  __esModule: true,
-  default: () => ({ openUrl: mockOpenUrl })
+const mockCalls: string[] = []
+const mockOpenUrl = jest.fn(() => mockCalls.push('openUrl'))
+jest.mock('common/hooks/useCoreBrowser', () => ({
+  useCoreBrowser: () => ({ openUrl: mockOpenUrl })
 }))
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ navigate: jest.fn() })
+  useRouter: () => ({
+    navigate: jest.fn(),
+    dismissAll: () => mockCalls.push('dismissAll'),
+    back: () => mockCalls.push('back')
+  })
 }))
 const mockWallet = { id: 'wallet-1', type: WalletType.MNEMONIC }
 jest.mock('common/hooks/useActiveWallet', () => ({
@@ -49,15 +53,9 @@ jest.mock('common/hooks/useStoredBiometrics', () => ({
   })
 }))
 
-const mockState = {
-  isDeveloperMode: false
-}
 jest.mock('react-redux', () => ({
   useDispatch: () => jest.fn(),
   useSelector: (selector: (s: unknown) => unknown) => selector({})
-}))
-jest.mock('store/settings/advanced', () => ({
-  selectIsDeveloperMode: () => mockState.isDeveloperMode
 }))
 jest.mock('store/settings/securityPrivacy', () => ({
   selectCoreAnalyticsConsent: () => false,
@@ -82,7 +80,7 @@ const findRow = (title: string): Item | undefined =>
 
 beforeEach(() => {
   jest.clearAllMocks()
-  mockState.isDeveloperMode = false
+  mockCalls.length = 0
 })
 
 describe('Security & privacy → Token approvals', () => {
@@ -94,20 +92,13 @@ describe('Security & privacy → Token approvals', () => {
     expect(findRow('Connected sites')).toBeDefined()
   })
 
-  it("opens Core's revoke-access tool", () => {
+  it("closes the settings modal, then opens the revoke-access tool in Core's browser", () => {
     renderScreen()
     act(() => findRow('Token approvals')?.onPress?.())
-    expect(mockOpenUrl).toHaveBeenCalledWith(
-      'https://core.app/tools/revoke-access'
-    )
-  })
-
-  it('uses test.core.app in developer mode', () => {
-    mockState.isDeveloperMode = true
-    renderScreen()
-    act(() => findRow('Token approvals')?.onPress?.())
-    expect(mockOpenUrl).toHaveBeenCalledWith(
-      'https://test.core.app/tools/revoke-access'
-    )
+    expect(mockCalls).toEqual(['dismissAll', 'back', 'openUrl'])
+    expect(mockOpenUrl).toHaveBeenCalledWith({
+      url: 'https://core.app/tools/revoke-access',
+      title: 'Revoke access'
+    })
   })
 })

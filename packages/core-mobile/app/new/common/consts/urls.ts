@@ -17,8 +17,6 @@ export const HELP_URL = 'https://support.core.app/en/'
 export const PERPS_HELP_URL =
   'https://support.core.app/en/articles/core-mobile-what-are-perpetual-futures'
 
-// Core Web tool for reviewing and revoking token approvals. Uses the testnet
-// host (test.core.app) when developer mode is on.
+// Core Web tool for reviewing and revoking token approvals. core.app serves
+// both networks (test.core.app only redirects home); the tool is mainnet-only.
 export const REVOKE_ACCESS_URL = 'https://core.app/tools/revoke-access'
-export const REVOKE_ACCESS_TESTNET_URL =
-  'https://test.core.app/tools/revoke-access'

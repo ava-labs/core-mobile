@@ -10,12 +10,8 @@ import { ScrollScreen } from 'common/components/ScrollScreen'
 import { Space } from 'common/components/Space'
 import { useRouter } from 'expo-router'
 import { useConnectedDapps } from 'features/accountSettings/hooks/useConnectedDapps'
-import useInAppBrowser from 'common/hooks/useInAppBrowser'
-import {
-  REVOKE_ACCESS_TESTNET_URL,
-  REVOKE_ACCESS_URL
-} from 'common/consts/urls'
-import { selectIsDeveloperMode } from 'store/settings/advanced'
+import { useCoreBrowser } from 'common/hooks/useCoreBrowser'
+import { REVOKE_ACCESS_URL } from 'common/consts/urls'
 import React, { useCallback, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AnalyticsService from 'services/analytics/AnalyticsService'
@@ -39,8 +35,7 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
   const coreAnalyticsConsent = useSelector(selectCoreAnalyticsConsent)
   const lockWalletWithPIN = useSelector(selectLockWalletWithPIN)
   const { allApprovedDapps } = useConnectedDapps()
-  const isDeveloperMode = useSelector(selectIsDeveloperMode)
-  const { openUrl } = useInAppBrowser()
+  const { openUrl } = useCoreBrowser()
   const wallet = useActiveWallet()
   const {
     biometricType,
@@ -48,7 +43,7 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
     useBiometrics,
     setUseBiometrics
   } = useStoredBiometrics()
-  const { navigate } = useRouter()
+  const { navigate, dismissAll, back } = useRouter()
 
   const handleSwitchBiometric = useCallback(
     (value: boolean): void => {
@@ -101,14 +96,17 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
         // WSR-PERM-005: review & revoke token approvals with Core's own tool
         title: 'Token approvals',
         subtitle: 'Review and revoke token approvals in Core Web',
+        // Core's browser, not a custom tab: connecting from a custom tab goes
+        // through the core:// deep link and never returns to the page.
+        // dismissAll() alone only pops to the settings root; back() closes it.
         onPress: () => {
-          openUrl(
-            isDeveloperMode ? REVOKE_ACCESS_TESTNET_URL : REVOKE_ACCESS_URL
-          ).catch(Logger.error)
+          dismissAll()
+          back()
+          openUrl({ url: REVOKE_ACCESS_URL, title: 'Revoke access' })
         }
       }
     ]
-  }, [allApprovedDapps.length, isDeveloperMode, navigate, openUrl])
+  }, [allApprovedDapps.length, navigate, dismissAll, back, openUrl])
 
   const pinAndBiometricData = useMemo(() => {
     const data: GroupListItem[] = [
