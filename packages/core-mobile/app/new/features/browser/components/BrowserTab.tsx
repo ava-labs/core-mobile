@@ -45,7 +45,7 @@ import {
   addTab,
   goBackward,
   goForward as goForwardAction,
-  goToDiscoverPage,
+  goToEmptyTab as goToEmptyTabAction,
   selectActiveTab,
   selectTab,
   updateActiveHistoryForTab
@@ -258,10 +258,10 @@ export const BrowserTab = forwardRef<BrowserTabRef, { tabId: string }>(
       webViewRef.current?.reload()
     }
 
-    const goToDiscover = useCallback((): void => {
+    const goToEmptyTab = useCallback((): void => {
       if (!tab?.id) return
 
-      dispatch(goToDiscoverPage())
+      dispatch(goToEmptyTabAction())
 
       // Keep local/UI state consistent immediately.
       lastNavStateRef.current = {
@@ -281,8 +281,7 @@ export const BrowserTab = forwardRef<BrowserTabRef, { tabId: string }>(
     const goBack = (): void => {
       AnalyticsService.capture('BrowserBackTapped').catch(Logger.error)
       if (lastNavStateRef.current.canGoBack) {
-        // Some sites report canGoBack but effectively "no-op" on back.
-        // We attempt WebView back first, but if no navigation happens shortly after, fall back to Discover page.
+        // Some sites report canGoBack even though WebView back is a no-op.
         const urlAtAttempt = lastNavStateRef.current.url
         backAttemptUrlRef.current = urlAtAttempt
         if (backAttemptTimerRef.current) {
@@ -292,9 +291,8 @@ export const BrowserTab = forwardRef<BrowserTabRef, { tabId: string }>(
         webViewRef.current?.goBack()
 
         backAttemptTimerRef.current = setTimeout(() => {
-          // If the URL didn't change after the attempt, treat it as a no-op and display Discover page.
           if (lastNavStateRef.current.url === urlAtAttempt) {
-            goToDiscover()
+            goToEmptyTab()
           }
         }, 1000)
         return
@@ -708,10 +706,9 @@ export const BrowserTab = forwardRef<BrowserTabRef, { tabId: string }>(
         // `setError` below, so the app's error UI keeps working for any tab.
         if (disabled) {
           // Suppress the WebView's error overlay so a background tab isn't left
-          // on an error page when the user returns to it. We deliberately skip
-          // the goBack/goToDiscover recovery here: `goToDiscover` is a global
-          // dispatch (would move the *active* view) and `lastNavStateRef` isn't
-          // maintained for inactive tabs.
+          // on an error page when the user returns to it. Skip recovery here:
+          // it would reset the active tab, and lastNavStateRef isn't maintained
+          // for inactive tabs.
           event.preventDefault()
           return
         }
@@ -719,11 +716,10 @@ export const BrowserTab = forwardRef<BrowserTabRef, { tabId: string }>(
           url: failedUrl,
           origin: DeepLinkOrigin.ORIGIN_IN_APP_BROWSER
         } as DeepLink)
-        // Try to recover the tab UI by returning to the previous/discover page instead of showing an error screen.
         if (lastNavStateRef.current.canGoBack) {
           webViewRef.current?.goBack()
         } else {
-          goToDiscover()
+          goToEmptyTab()
         }
         return
       }

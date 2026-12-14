@@ -16,7 +16,6 @@ import {
   BrowserTab,
   BrowserTabRef
 } from 'features/browser/components/BrowserTab'
-import { Discover } from 'features/browser/components/Discover'
 import { BROWSER_CONTROLS_HEIGHT } from 'features/browser/consts'
 import { isValidHttpsUrl } from 'features/browser/utils'
 import React, { useCallback, useEffect, useMemo } from 'react'
@@ -101,12 +100,6 @@ const Browser = (): React.ReactNode => {
     })
   }, [activeTab?.id, browserRefs, tabs])
 
-  const discoverStyle = useAnimatedStyle(() => {
-    return {
-      opacity: withTiming(showEmptyTab ? 1 : 0, ANIMATED.TIMING_CONFIG)
-    }
-  })
-
   const tabsStyle = useAnimatedStyle(() => {
     return {
       opacity: withTiming(showEmptyTab ? 0 : 1, ANIMATED.TIMING_CONFIG)
@@ -129,8 +122,6 @@ const Browser = (): React.ReactNode => {
       const subscription = BackHandler.addEventListener(
         'hardwareBackPress',
         () => {
-          // If we are already on the Discover page, allow Android to handle back
-          // (e.g. leave the Browser tab / go to previous screen).
           if (showEmptyTab) return false
 
           const tabId = activeTab?.id
@@ -161,19 +152,6 @@ const Browser = (): React.ReactNode => {
         style={{
           flex: 1
         }}>
-        <Animated.View
-          style={[
-            discoverStyle,
-            {
-              height: '100%',
-              zIndex: showEmptyTab ? 1 : -1,
-              pointerEvents: showEmptyTab ? 'auto' : 'none',
-              overflow: 'hidden'
-            }
-          ]}>
-          <Discover />
-        </Animated.View>
-
         <Animated.View
           style={[
             tabsStyle,

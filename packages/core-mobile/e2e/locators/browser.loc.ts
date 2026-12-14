@@ -1,8 +1,5 @@
 export default {
-  discoverTitle: 'discover_title',
-  trendingProjectsTitle: 'trending_projects_title',
   browserHistoryItem: 'browser_history_item',
-  openTrendingProjectBtn: 'trending_project_open_btn__0',
   close: 'Close',
   androidChromePager: 'com.android.chrome:id/fre_pager',
   searchBar: 'search_bar',
@@ -23,9 +20,6 @@ export default {
   tabsAddBtn: 'browser_tabs_add_btn',
   tabsMoreBtn: 'browser_tabs_more_btn',
   urlMenuTrigger: 'browser_url_menu_trigger',
-  // Discovery section items (index-based testIDs)
-  blazeEcosystemCarouselItem: 'browser_ecosystem_item__Blaze',
-  learnCarouselItem0: 'browser_learn_item__0',
   suggestedItem0: 'browser_suggested_item__0',
   // Text-based menu items
   openBtn: 'Open',
@@ -35,6 +29,5 @@ export default {
   clearAll: 'clear_all_history_btn',
   // Expected text in UI
   noHistory: 'You have no History',
-  supportCoreApp: 'support.core.app',
   historyTitle: 'History'
 }
