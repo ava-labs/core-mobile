@@ -10,6 +10,8 @@ import { ScrollScreen } from 'common/components/ScrollScreen'
 import { Space } from 'common/components/Space'
 import { useRouter } from 'expo-router'
 import { useConnectedDapps } from 'features/accountSettings/hooks/useConnectedDapps'
+import { useCoreBrowser } from 'common/hooks/useCoreBrowser'
+import { REVOKE_ACCESS_URL } from 'common/consts/urls'
 import React, { useCallback, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AnalyticsService from 'services/analytics/AnalyticsService'
@@ -33,6 +35,7 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
   const coreAnalyticsConsent = useSelector(selectCoreAnalyticsConsent)
   const lockWalletWithPIN = useSelector(selectLockWalletWithPIN)
   const { allApprovedDapps } = useConnectedDapps()
+  const { openUrl } = useCoreBrowser()
   const wallet = useActiveWallet()
   const {
     biometricType,
@@ -40,7 +43,7 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
     useBiometrics,
     setUseBiometrics
   } = useStoredBiometrics()
-  const { navigate } = useRouter()
+  const { navigate, dismissAll, back } = useRouter()
 
   const handleSwitchBiometric = useCallback(
     (value: boolean): void => {
@@ -88,9 +91,21 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
           navigate('/accountSettings/connectedSites')
         },
         value: allApprovedDapps.length.toString()
+      },
+      {
+        title: 'Token approvals',
+        subtitle: 'Review and revoke token approvals in Core Web',
+        // Core's browser, not a custom tab: connecting from a custom tab goes
+        // through the core:// deep link and never returns to the page.
+        // dismissAll() alone only pops to the settings root; back() closes it.
+        onPress: () => {
+          dismissAll()
+          back()
+          openUrl({ url: REVOKE_ACCESS_URL, title: 'Revoke access' })
+        }
       }
     ]
-  }, [allApprovedDapps.length, navigate])
+  }, [allApprovedDapps.length, navigate, dismissAll, back, openUrl])
 
   const pinAndBiometricData = useMemo(() => {
     const data: GroupListItem[] = [
@@ -214,6 +229,8 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
           fontFamily: 'Inter-Regular'
         }}
         valueSx={{ fontSize: 16, lineHeight: 22 }}
+        subtitleVariant="body1"
+        separatorMarginRight={16}
       />
       <Space y={24} />
 

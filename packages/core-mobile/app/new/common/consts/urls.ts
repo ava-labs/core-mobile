@@ -16,3 +16,7 @@ export const HELP_URL = 'https://support.core.app/en/'
 // Note: not yet published at time of writing (CP-14520).
 export const PERPS_HELP_URL =
   'https://support.core.app/en/articles/core-mobile-what-are-perpetual-futures'
+
+// Core Web tool for reviewing and revoking token approvals. core.app serves
+// both networks (test.core.app only redirects home); the tool is mainnet-only.
+export const REVOKE_ACCESS_URL = 'https://core.app/tools/revoke-access'
