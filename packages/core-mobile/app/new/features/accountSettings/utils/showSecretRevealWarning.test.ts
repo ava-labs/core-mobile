@@ -27,7 +27,9 @@ describe('getSecretRevealWarningCopy', () => {
     expect(description).toContain(`Anyone with your ${label}`)
     expect(description).toContain('steal your funds')
     expect(description).toContain('Never share it')
-    expect(description).toContain(`Core will never ask for your ${label}`)
+    expect(description).toContain(
+      `Core support will never ask for your ${label}`
+    )
   })
 })
 
