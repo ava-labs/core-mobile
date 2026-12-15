@@ -20,19 +20,26 @@ export const useBuy = (): {
   navigateToBuy: (props?: NavigateToBuyParams) => void
   navigateToBuyAmountWithToken: (token: CryptoCurrencyWithBalance) => void
   navigateToBuyAmountWithAvax: () => void
+  navigateToBuyAvax: () => void
   navigateToBuyAmountWithUsdc: () => void
   isBuyable: (token?: LocalTokenWithBalance, address?: string) => boolean
   isLoadingCryptoCurrencies: boolean
+  isErrorCryptoCurrencies: boolean
+  refetchCryptoCurrencies: () => void
   isAvaxCBuyable: () => boolean
   isUsdcBuyable: () => boolean
 } => {
   const { navigate } = useRouter()
   const [_onrampToken, setOnrampToken] = useMeldToken()
   const isMeldOnrampBlocked = useSelector(selectIsMeldOnrampBlocked)
-  const { data: cryptoCurrencies, isLoading: isLoadingCryptoCurrencies } =
-    useSearchCryptoCurrencies({
-      categories: [ServiceProviderCategories.CRYPTO_ONRAMP]
-    })
+  const {
+    data: cryptoCurrencies,
+    isLoading: isLoadingCryptoCurrencies,
+    isError: isErrorCryptoCurrencies,
+    refetch: refetchCryptoCurrencies
+  } = useSearchCryptoCurrencies({
+    categories: [ServiceProviderCategories.CRYPTO_ONRAMP]
+  })
   const { getTradableCryptoCurrency } = useGetTradableCryptoCurrency({
     category: ServiceProviderCategories.CRYPTO_ONRAMP
   })
@@ -114,6 +121,23 @@ export const useBuy = (): {
     navigate('/meld/onramp/selectBuyAmount')
   }, [avax, handleBuy, isMeldOnrampBlocked, navigate, setOnrampToken])
 
+  // Entry point from outside the buy flow: the user still confirms country
+  // and currency first, then lands on the amount with AVAX selected.
+  const navigateToBuyAvax = useCallback(() => {
+    if (isMeldOnrampBlocked) {
+      handleBuy()
+      return
+    }
+
+    if (avax === undefined) return
+
+    setOnrampToken(avax)
+    navigate({
+      pathname: '/meld/onramp',
+      params: { tokenPreselected: 'true' }
+    })
+  }, [avax, handleBuy, isMeldOnrampBlocked, navigate, setOnrampToken])
+
   const navigateToBuyAmountWithUsdc = useCallback(() => {
     if (isMeldOnrampBlocked) {
       handleBuy()
@@ -137,9 +161,12 @@ export const useBuy = (): {
     navigateToBuy,
     navigateToBuyAmountWithToken,
     navigateToBuyAmountWithAvax,
+    navigateToBuyAvax,
     navigateToBuyAmountWithUsdc,
     isBuyable,
     isLoadingCryptoCurrencies,
+    isErrorCryptoCurrencies,
+    refetchCryptoCurrencies,
     isAvaxCBuyable,
     isUsdcBuyable
   }
