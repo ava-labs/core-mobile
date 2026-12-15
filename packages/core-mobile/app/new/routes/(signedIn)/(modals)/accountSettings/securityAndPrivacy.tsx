@@ -93,7 +93,6 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
         value: allApprovedDapps.length.toString()
       },
       {
-        // WSR-PERM-005: review & revoke token approvals with Core's own tool
         title: 'Token approvals',
         subtitle: 'Review and revoke token approvals in Core Web',
         // Core's browser, not a custom tab: connecting from a custom tab goes

@@ -1,7 +1,3 @@
-/**
- * WSR-PERM-005: Security & privacy exposes a "Token approvals" row that opens
- * Core's own revoke-access tool in Core's browser.
- */
 import React from 'react'
 import renderer, { act } from 'react-test-renderer'
 import { WalletType } from 'services/wallet/types'
