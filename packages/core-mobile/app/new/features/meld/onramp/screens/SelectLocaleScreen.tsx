@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useMemo } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { showAlert } from '@avalabs/k2-alpine'
 import { useMeldCountryCode } from 'features/meld/store'
+import { useBuy } from 'features/meld/hooks/useBuy'
 import { useLocale } from 'features/meld/hooks/useLocale'
 import { SelectLocale } from 'features/meld/components/SelectLocale'
 import { useSearchCountries } from 'features/meld/hooks/useSearchCountries'
@@ -12,6 +14,7 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
   const { tokenPreselected } = useLocalSearchParams<{
     tokenPreselected?: string
   }>()
+  const { isAvaxCBuyable, isLoadingCryptoCurrencies } = useBuy()
   const { currencyCode, countryCode } = useLocale()
   const [selectedCountryCode, setSelectedCountryCode] = useMeldCountryCode()
   const { data: countries, isLoading: isLoadingCountries } = useSearchCountries(
@@ -29,11 +32,20 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
   }, [selectedCountryCode, countryCode, setSelectedCountryCode])
 
   const handleOnNext = (): void => {
-    navigate(
-      tokenPreselected === 'true'
-        ? '/meld/onramp/selectBuyAmount'
-        : '/meld/onramp/selectToken'
-    )
+    if (tokenPreselected !== 'true') {
+      navigate('/meld/onramp/selectToken')
+      return
+    }
+    if (isLoadingCryptoCurrencies) return
+    if (!isAvaxCBuyable()) {
+      showAlert({
+        title: "AVAX isn't available to buy in this country",
+        description: 'Choose a different country to continue.',
+        buttons: [{ text: 'OK' }]
+      })
+      return
+    }
+    navigate('/meld/onramp/selectBuyAmount')
   }
 
   const handleOnSelectCountry = (): void => {
