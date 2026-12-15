@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useMemo } from 'react'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { showAlert } from '@avalabs/k2-alpine'
 import { useMeldCountryCode } from 'features/meld/store'
+import { useBuy } from 'features/meld/hooks/useBuy'
 import { useLocale } from 'features/meld/hooks/useLocale'
 import { SelectLocale } from 'features/meld/components/SelectLocale'
 import { useSearchCountries } from 'features/meld/hooks/useSearchCountries'
@@ -9,6 +11,16 @@ import { ServiceProviderCategories } from 'features/meld/consts'
 
 export const SelectLocaleScreen = (): React.JSX.Element => {
   const { navigate } = useRouter()
+  const { tokenPreselected } = useLocalSearchParams<{
+    tokenPreselected?: string
+  }>()
+  const {
+    isAvaxCBuyable,
+    isLoadingCryptoCurrencies,
+    isErrorCryptoCurrencies,
+    refetchCryptoCurrencies,
+    navigateToBuyAmountWithAvax
+  } = useBuy()
   const { currencyCode, countryCode } = useLocale()
   const [selectedCountryCode, setSelectedCountryCode] = useMeldCountryCode()
   const { data: countries, isLoading: isLoadingCountries } = useSearchCountries(
@@ -26,7 +38,31 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
   }, [selectedCountryCode, countryCode, setSelectedCountryCode])
 
   const handleOnNext = (): void => {
-    navigate('/meld/onramp/selectToken')
+    if (tokenPreselected !== 'true') {
+      navigate('/meld/onramp/selectToken')
+      return
+    }
+    if (isLoadingCryptoCurrencies) return
+    if (isErrorCryptoCurrencies) {
+      showAlert({
+        title: "Couldn't check AVAX availability",
+        description: 'Please try again.',
+        buttons: [
+          { text: 'Cancel' },
+          { text: 'Retry', onPress: refetchCryptoCurrencies }
+        ]
+      })
+      return
+    }
+    if (!isAvaxCBuyable()) {
+      showAlert({
+        title: "AVAX isn't available to buy in this country",
+        description: 'Choose a different country to continue.',
+        buttons: [{ text: 'OK' }]
+      })
+      return
+    }
+    navigateToBuyAmountWithAvax()
   }
 
   const handleOnSelectCountry = (): void => {

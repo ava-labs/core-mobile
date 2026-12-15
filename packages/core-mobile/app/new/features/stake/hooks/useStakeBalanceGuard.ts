@@ -31,7 +31,7 @@ export const useStakeBalanceGuard = (): {
   )
   const { minStakeAmount } = useStakingParams()
   const { navigateToSwap } = useNavigateToSwap()
-  const { navigateToBuyAmountWithAvax } = useBuy()
+  const { navigateToBuyAvax } = useBuy()
   const isAvaxCSupported = useIsAvaxCSupported()
 
   const showNotEnoughAvaxAlert = useCallback(
@@ -40,7 +40,7 @@ export const useStakeBalanceGuard = (): {
       if (isAvaxCSupported) {
         buttons.push({
           text: 'Buy AVAX',
-          onPress: navigateToBuyAmountWithAvax
+          onPress: navigateToBuyAvax
         })
       }
       buttons.push({
@@ -65,12 +65,7 @@ export const useStakeBalanceGuard = (): {
             }
       )
     },
-    [
-      isAvaxCSupported,
-      navigateToSwap,
-      minStakeAmount,
-      navigateToBuyAmountWithAvax
-    ]
+    [isAvaxCSupported, navigateToSwap, minStakeAmount, navigateToBuyAvax]
   )
 
   return { hasEnoughAvax, canAddStake, showNotEnoughAvaxAlert }
