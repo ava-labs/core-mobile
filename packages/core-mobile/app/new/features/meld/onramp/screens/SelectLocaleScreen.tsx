@@ -14,7 +14,13 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
   const { tokenPreselected } = useLocalSearchParams<{
     tokenPreselected?: string
   }>()
-  const { isAvaxCBuyable, isLoadingCryptoCurrencies } = useBuy()
+  const {
+    isAvaxCBuyable,
+    isLoadingCryptoCurrencies,
+    isErrorCryptoCurrencies,
+    refetchCryptoCurrencies,
+    navigateToBuyAmountWithAvax
+  } = useBuy()
   const { currencyCode, countryCode } = useLocale()
   const [selectedCountryCode, setSelectedCountryCode] = useMeldCountryCode()
   const { data: countries, isLoading: isLoadingCountries } = useSearchCountries(
@@ -37,6 +43,17 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
       return
     }
     if (isLoadingCryptoCurrencies) return
+    if (isErrorCryptoCurrencies) {
+      showAlert({
+        title: "Couldn't check AVAX availability",
+        description: 'Please try again.',
+        buttons: [
+          { text: 'Cancel' },
+          { text: 'Retry', onPress: refetchCryptoCurrencies }
+        ]
+      })
+      return
+    }
     if (!isAvaxCBuyable()) {
       showAlert({
         title: "AVAX isn't available to buy in this country",
@@ -45,7 +62,7 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
       })
       return
     }
-    navigate('/meld/onramp/selectBuyAmount')
+    navigateToBuyAmountWithAvax()
   }
 
   const handleOnSelectCountry = (): void => {

@@ -24,16 +24,22 @@ export const useBuy = (): {
   navigateToBuyAmountWithUsdc: () => void
   isBuyable: (token?: LocalTokenWithBalance, address?: string) => boolean
   isLoadingCryptoCurrencies: boolean
+  isErrorCryptoCurrencies: boolean
+  refetchCryptoCurrencies: () => void
   isAvaxCBuyable: () => boolean
   isUsdcBuyable: () => boolean
 } => {
   const { navigate } = useRouter()
   const [_onrampToken, setOnrampToken] = useMeldToken()
   const isMeldOnrampBlocked = useSelector(selectIsMeldOnrampBlocked)
-  const { data: cryptoCurrencies, isLoading: isLoadingCryptoCurrencies } =
-    useSearchCryptoCurrencies({
-      categories: [ServiceProviderCategories.CRYPTO_ONRAMP]
-    })
+  const {
+    data: cryptoCurrencies,
+    isLoading: isLoadingCryptoCurrencies,
+    isError: isErrorCryptoCurrencies,
+    refetch: refetchCryptoCurrencies
+  } = useSearchCryptoCurrencies({
+    categories: [ServiceProviderCategories.CRYPTO_ONRAMP]
+  })
   const { getTradableCryptoCurrency } = useGetTradableCryptoCurrency({
     category: ServiceProviderCategories.CRYPTO_ONRAMP
   })
@@ -159,6 +165,8 @@ export const useBuy = (): {
     navigateToBuyAmountWithUsdc,
     isBuyable,
     isLoadingCryptoCurrencies,
+    isErrorCryptoCurrencies,
+    refetchCryptoCurrencies,
     isAvaxCBuyable,
     isUsdcBuyable
   }
