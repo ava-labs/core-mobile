@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo } from 'react'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMeldCountryCode } from 'features/meld/store'
 import { useLocale } from 'features/meld/hooks/useLocale'
 import { SelectLocale } from 'features/meld/components/SelectLocale'
@@ -9,6 +9,9 @@ import { ServiceProviderCategories } from 'features/meld/consts'
 
 export const SelectLocaleScreen = (): React.JSX.Element => {
   const { navigate } = useRouter()
+  const { tokenPreselected } = useLocalSearchParams<{
+    tokenPreselected?: string
+  }>()
   const { currencyCode, countryCode } = useLocale()
   const [selectedCountryCode, setSelectedCountryCode] = useMeldCountryCode()
   const { data: countries, isLoading: isLoadingCountries } = useSearchCountries(
@@ -26,7 +29,11 @@ export const SelectLocaleScreen = (): React.JSX.Element => {
   }, [selectedCountryCode, countryCode, setSelectedCountryCode])
 
   const handleOnNext = (): void => {
-    navigate('/meld/onramp/selectToken')
+    navigate(
+      tokenPreselected === 'true'
+        ? '/meld/onramp/selectBuyAmount'
+        : '/meld/onramp/selectToken'
+    )
   }
 
   const handleOnSelectCountry = (): void => {
