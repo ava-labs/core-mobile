@@ -230,6 +230,7 @@ const SecurityAndPrivacyScreen = (): JSX.Element => {
           fontFamily: 'Inter-Regular'
         }}
         valueSx={{ fontSize: 16, lineHeight: 22 }}
+        subtitleVariant="body1"
         separatorMarginRight={16}
       />
       <Space y={24} />
