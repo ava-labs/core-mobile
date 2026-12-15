@@ -104,6 +104,7 @@ import { shouldShowAvalancheCctTwoTxNotice } from '../utils/shouldShowAvalancheC
 import { shouldShowRecoveredFundsNotice } from '../utils/shouldShowRecoveredFundsNotice'
 import { useSwapRate } from '../hooks/useSwapRate'
 import { useSupportedChains } from '../hooks/useSupportedChains'
+import { usePrefetchSwapTargetTokens } from '../hooks/usePrefetchSwapTargetTokens'
 import { getDisplaySlippageValue } from '../utils/getDisplaySlippageValue'
 import { computeCanSubmit } from '../utils/recurringSubmitGate'
 import { computeRecurringBalanceError } from '../utils/recurringBalanceGate'
@@ -462,6 +463,7 @@ export const SwapScreen = (): JSX.Element => {
   const [validationError, setValidationError] =
     useState<FusionQuoteError | null>(null)
   const minimumTransferAmount = useMinimumTransferAmount({ fromToken, toToken })
+  usePrefetchSwapTargetTokens(fromToken?.networkChainId)
 
   const {
     debounced: debouncedFromTokenValue,

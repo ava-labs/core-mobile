@@ -32,13 +32,13 @@ import { isPChain, isXChain } from 'utils/network/isAvalancheNetwork'
 import FusionService from '../services/FusionService'
 import { mapSdkAssetToLocal } from '../utils/mapSdkAssetToLocal'
 import { toSwappableAsset } from '../utils/fusionTypeConverters'
+import { SWAP_TOKENS_PAGE_LIMIT } from '../consts'
 import {
   useIsFusionServiceReady,
   useSwapSelectedFromToken
 } from './useZustandStore'
 
 const STALE_TIME = 2 * 60 * 1000 // 2 minutes
-const PAGE_LIMIT = 100 // max assets per page (SDK default)
 const EMPTY_SEARCH: AssetSearchQuery | undefined = undefined
 
 type UseSwapTokensResult = {
@@ -166,7 +166,7 @@ export const useSwapTokens = (
         sourceChainId: srcChainId,
         targetChainId: targetCaip2Id as Caip2ChainId,
         page: pageParam as number,
-        limit: PAGE_LIMIT,
+        limit: SWAP_TOKENS_PAGE_LIMIT,
         search: searchParam
       })
     },

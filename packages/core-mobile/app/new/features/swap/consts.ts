@@ -15,6 +15,11 @@ export enum PriceImpactAvailability {
 }
 
 /**
+ * Page size used when listing swappable "to" tokens.
+ */
+export const SWAP_TOKENS_PAGE_LIMIT = 100
+
+/**
  * The partner ID Markr uses for EVM swaps.
  */
 export const MARKR_EVM_PARTNER_ID =

@@ -14,6 +14,10 @@ import type {
   QuoterParams
 } from './types'
 
+jest.mock('./fetchMarkrTargetChainAssets', () => ({
+  fetchMarkrTargetChainAssets: jest.fn()
+}))
+
 // Mock the fusion-sdk
 jest.mock('@avalabs/fusion-sdk', () => ({
   Environment: {
@@ -89,6 +93,7 @@ describe('FusionService', () => {
       expect(createTransferManager).toHaveBeenCalledWith({
         environment: Environment.PROD,
         fetch: mockFetch,
+        serviceInitializationTimeoutMs: 0,
         serviceInitializers: expect.arrayContaining([
           expect.objectContaining({
             type: ServiceType.MARKR,
