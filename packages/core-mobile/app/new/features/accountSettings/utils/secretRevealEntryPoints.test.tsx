@@ -1,8 +1,3 @@
-/**
- * WSR-PHYS-003: the risk warning must be shown BEFORE navigating into any
- * recovery phrase / private key reveal flow, and navigation must only happen
- * when the user taps Continue.
- */
 import React from 'react'
 import renderer, { act } from 'react-test-renderer'
 import { WalletType } from 'services/wallet/types'

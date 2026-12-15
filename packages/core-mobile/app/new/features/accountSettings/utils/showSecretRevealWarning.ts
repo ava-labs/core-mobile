@@ -21,11 +21,7 @@ export const getSecretRevealWarningCopy = (
   }
 }
 
-/**
- * WSR-PHYS-003: warn about the risks BEFORE any recovery phrase or private
- * key is revealed. `onContinue` is only called when the user explicitly
- * confirms; Cancel (or dismissing the alert) leaves the user where they are.
- */
+// Must run before navigating to any reveal flow, so the warning is seen first.
 export const showSecretRevealWarning = ({
   secretType,
   onContinue
