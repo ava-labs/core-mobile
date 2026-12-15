@@ -322,9 +322,6 @@ export type AnalyticsEvents = {
 
   // In App Browser
   BrowserSearchSubmitted: undefined
-  BrowserDiscoverEcosystemProjectTapped: { url: string }
-  BrowserDiscoverFeaturedProjectTapped: { url: string }
-  BrowserDiscoverLearnTapped: { url: string }
   BrowserFavoritesTapped: undefined
   BrowserSuggestedTapped: { url: string }
   BrowserBackTapped: undefined

@@ -27,12 +27,14 @@ describe('Browser - Tab Management', () => {
   })
 
   it('Should close all tabs via the more menu', async () => {
+    await browserPage.goToUrl(browserLoc.aave)
+    await browserPage.verifyUrl(browserLoc.aave)
+
     await browserPage.tapTabsBtn()
     await browserPage.tapTabsMoreBtn()
     await browserPage.tapCloseAllTabsMenu()
 
-    // Verify we're back on the browser
-    await browserPage.verifyBrowserDiscoveryScreen()
+    await browserPage.verifyBrowserEmptyTab()
   })
 
   it('Should clear all history via the more menu', async () => {

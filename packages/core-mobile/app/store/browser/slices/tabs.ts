@@ -278,7 +278,7 @@ export const selectTabChainId =
 // actions
 export const goForward = createAction(`${reducerName}/goForward`)
 export const goBackward = createAction(`${reducerName}/goBackward`)
-export const goToDiscoverPage = createAction(`${reducerName}/goToDiscoverPage`)
+export const goToEmptyTab = createAction(`${reducerName}/goToEmptyTab`)
 
 export const {
   addTab,
