@@ -566,6 +566,7 @@ class Settings {
 
   async tapShowRecoveryPhrase() {
     await actions.tap(this.showRecoveryPhrase)
+    await common.tapContinueAlert()
   }
 
   async createNthAccount(account = 2, walletName = 'Wallet 1') {
@@ -756,6 +757,7 @@ class Settings {
 
   async tapShowPrivateKey() {
     await actions.tap(common.listItem(settings.showPrivateKey))
+    await common.tapContinueAlert()
   }
 
   async tapRenameAccount() {
