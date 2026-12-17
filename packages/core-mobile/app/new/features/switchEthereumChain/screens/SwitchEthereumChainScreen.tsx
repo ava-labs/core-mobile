@@ -8,7 +8,6 @@ import { SwitchEthereumChainParams } from 'services/walletconnectv2/walletConnec
 import { withWalletConnectCache } from 'common/components/withWalletConnectCache'
 import { ActionSheet } from 'common/components/ActionSheet'
 import { DappLogo } from 'common/components/DappLogo'
-import { useDappConnectionV2 } from 'hooks/useDappConnectionV2'
 import { selectIsDeveloperMode } from 'store/settings/advanced'
 import { getSwitchChainOrigin } from '../utils/getSwitchChainOrigin'
 
@@ -18,25 +17,23 @@ import { getSwitchChainOrigin } from '../utils/getSwitchChainOrigin'
  * already knows). Rejecting returns EIP-1193 4001 and leaves the chain as is.
  */
 export const SwitchEthereumChainScreen = ({
-  params: { request, network }
+  params: { request, network, onApprove, onReject }
 }: {
   params: SwitchEthereumChainParams
 }): ReactNode => {
-  const { onUserApproved: onApprove, onUserRejected: onReject } =
-    useDappConnectionV2()
   const isDeveloperMode = useSelector(selectIsDeveloperMode)
   const origin = getSwitchChainOrigin(request.peerMeta)
   const isTestnetMismatch = Boolean(network.isTestnet) !== isDeveloperMode
 
   const rejectAndClose = useCallback(() => {
-    onReject(request)
+    onReject()
     router.canGoBack() && router.back()
-  }, [onReject, request])
+  }, [onReject])
 
   const approve = useCallback((): void => {
-    onApprove(request)
+    onApprove()
     router.canGoBack() && router.back()
-  }, [onApprove, request])
+  }, [onApprove])
 
   const data: GroupListItem[] = [
     { title: 'Website', subtitle: origin },
@@ -51,7 +48,7 @@ export const SwitchEthereumChainScreen = ({
   return (
     <ActionSheet
       isModal
-      onClose={() => onReject(request)}
+      onClose={onReject}
       alert={
         isTestnetMismatch
           ? {
@@ -107,6 +104,6 @@ export const SwitchEthereumChainScreen = ({
   )
 }
 
-export default withWalletConnectCache('switchEthereumChainParams')(
-  SwitchEthereumChainScreen
-)
+export default withWalletConnectCache('switchEthereumChainParams', {
+  requestIdParam: 'requestId'
+})(SwitchEthereumChainScreen)

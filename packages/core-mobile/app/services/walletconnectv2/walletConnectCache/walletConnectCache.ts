@@ -22,7 +22,9 @@ export const walletConnectCache = {
   editContactParams: createCache<EditContactParams>('edit contact'),
   addEthereumChainParams:
     createCache<AddEthereumChainParams>('add ethereum chain'),
-  switchEthereumChainParams: createCache<SwitchEthereumChainParams>(
+  // Keyed by requestId: a page can have a switch and an add-for-a-known-chain
+  // in flight at once, and both open this screen.
+  switchEthereumChainParams: createKeyedCache<SwitchEthereumChainParams>(
     'switch ethereum chain'
   ),
   watchAssetParams: createCache<WatchAssetParams>('watch asset')

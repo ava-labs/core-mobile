@@ -1,6 +1,7 @@
-import { rpcErrors } from '@metamask/rpc-errors'
+import { providerErrors, rpcErrors } from '@metamask/rpc-errors'
 import { router } from 'expo-router'
 import { selectAllNetworks } from 'store/network/slice'
+import { onRequestApproved, onRequestRejected } from 'store/rpc/slice'
 import { AppListenerEffectAPI } from 'store/types'
 import { walletConnectCache } from 'services/walletconnectv2/walletConnectCache/walletConnectCache'
 import { RpcMethod, RpcProvider, RpcRequest } from '../../../types'
@@ -26,6 +27,24 @@ class WalletSwitchEthereumChainHandler
   implements RpcRequestHandler<WalletSwitchEthereumChainRpcRequest>
 {
   methods = [RpcMethod.WALLET_SWITCH_ETHEREUM_CHAIN]
+
+  // Ids cached for the screen and possibly not yet read by it.
+  private cachedRequestIds = new Set<string>()
+
+  // A second request that arrives before the screen mounts replaces the route
+  // params, so the earlier entry would never be read and its dApp request would
+  // hang. Reject those here; entries the screen already read throw on `get` and
+  // are superseded by withWalletConnectCache instead.
+  private rejectUnreadRequests(): void {
+    for (const id of this.cachedRequestIds) {
+      try {
+        walletConnectCache.switchEthereumChainParams.get(id).onReject()
+      } catch {
+        // already read by the screen
+      }
+    }
+    this.cachedRequestIds.clear()
+  }
 
   handle = async (
     request: WalletSwitchEthereumChainRpcRequest,
@@ -59,8 +78,26 @@ class WalletSwitchEthereumChainHandler
       }
     }
 
-    walletConnectCache.switchEthereumChainParams.set({ request, network })
-    router.navigate('/switchEthereumChain')
+    this.rejectUnreadRequests()
+    const requestId = String(request.data.id)
+    this.cachedRequestIds.add(requestId)
+    walletConnectCache.switchEthereumChainParams.set(requestId, {
+      request,
+      network,
+      onApprove: () =>
+        listenerApi.dispatch(onRequestApproved({ request, data: undefined })),
+      onReject: () =>
+        listenerApi.dispatch(
+          onRequestRejected({
+            request,
+            error: providerErrors.userRejectedRequest()
+          })
+        )
+    })
+    router.navigate({
+      pathname: '/switchEthereumChain',
+      params: { requestId }
+    })
     return { success: true, value: DEFERRED_RESULT }
   }
 

@@ -174,11 +174,7 @@ export function buildEvmProviderShim({
   // legitimately re-emits the current chainId to flip _connected back on, is
   // unaffected by this dedupe.
   window.__coreProviderReassertChain = function(data) {
-    // Compare numerically, not by string: _chainId may hold a non-canonical hex
-    // a dApp supplied via wallet_addEthereumChain (leading zeros / uppercase, e.g.
-    // '0x0539', '0xA86A'), while the native re-assert always sends canonical
-    // '0x'+n.toString(16). A string compare would miss those and emit a spurious
-    // same-chain chainChanged; parseInt makes the dedupe format/case-insensitive.
+    // Compare numerically so the dedupe doesn't depend on hex formatting.
     if (parseInt(data, 16) === parseInt(_chainId, 16)) return;
     window.__coreProviderEmit('chainChanged', data);
   };

@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import { RpcMethod, RpcProvider, RpcRequest } from 'store/rpc/types'
 import { walletConnectCache } from 'services/walletconnectv2/walletConnectCache/walletConnectCache'
+import { onRequestApproved, onRequestRejected } from 'store/rpc/slice'
 import { DEFERRED_RESULT } from '../../types'
 import { walletSwitchEthereumChainHandler as handler } from './wallet_switchEthereumChain'
 
@@ -19,12 +20,13 @@ const mockListenerApi = {
 
 const createRequest = (
   params: unknown,
-  provider = RpcProvider.CORE_MOBILE
+  provider = RpcProvider.CORE_MOBILE,
+  id = 1
 ): RpcRequest<RpcMethod.WALLET_SWITCH_ETHEREUM_CHAIN> => ({
   provider,
   method: RpcMethod.WALLET_SWITCH_ETHEREUM_CHAIN,
   data: {
-    id: 1,
+    id,
     topic: 'topic',
     params: {
       request: { method: RpcMethod.WALLET_SWITCH_ETHEREUM_CHAIN, params },
@@ -66,8 +68,67 @@ describe('wallet_switchEthereumChain handler', () => {
     expect(result).toEqual({ success: true, value: DEFERRED_RESULT })
     expect(
       walletConnectCache.switchEthereumChainParams.set
-    ).toHaveBeenCalledWith({ request, network: ETHEREUM })
-    expect(router.navigate).toHaveBeenCalledWith('/switchEthereumChain')
+    ).toHaveBeenCalledWith(
+      '1',
+      expect.objectContaining({ request, network: ETHEREUM })
+    )
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: '/switchEthereumChain',
+      params: { requestId: '1' }
+    })
+    walletConnectCache.switchEthereumChainParams.get('1')
+  })
+
+  it('settles the request through the cached approve and reject callbacks', async () => {
+    const request = createRequest([{ chainId: '0x1' }])
+    await handler.handle(request, mockListenerApi)
+    const params = walletConnectCache.switchEthereumChainParams.get('1')
+
+    params.onApprove()
+    expect(mockListenerApi.dispatch).toHaveBeenLastCalledWith(
+      onRequestApproved({ request, data: undefined })
+    )
+
+    params.onReject()
+    expect(mockListenerApi.dispatch).toHaveBeenLastCalledWith(
+      onRequestRejected({
+        request,
+        error: expect.objectContaining({ code: 4001 })
+      })
+    )
+  })
+
+  it('rejects an earlier request the screen never read', async () => {
+    const first = createRequest([{ chainId: '0x1' }], undefined, 7)
+    const second = createRequest([{ chainId: '0x1' }], undefined, 8)
+
+    await handler.handle(first, mockListenerApi)
+    await handler.handle(second, mockListenerApi)
+
+    expect(mockListenerApi.dispatch).toHaveBeenCalledWith(
+      onRequestRejected({
+        request: first,
+        error: expect.objectContaining({ code: 4001 })
+      })
+    )
+    expect(() =>
+      walletConnectCache.switchEthereumChainParams.get('7')
+    ).toThrow()
+    expect(walletConnectCache.switchEthereumChainParams.get('8').request).toBe(
+      second
+    )
+  })
+
+  it('leaves an earlier request the screen already read to the screen', async () => {
+    const first = createRequest([{ chainId: '0x1' }], undefined, 9)
+    const second = createRequest([{ chainId: '0x1' }], undefined, 10)
+
+    await handler.handle(first, mockListenerApi)
+    walletConnectCache.switchEthereumChainParams.get('9')
+    await handler.handle(second, mockListenerApi)
+
+    expect(mockListenerApi.dispatch).not.toHaveBeenCalled()
+    walletConnectCache.switchEthereumChainParams.get('10')
   })
 
   it.each([[[]], [[{}]], [[{ chainId: 'zz' }]], ['not-an-array']])(

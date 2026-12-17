@@ -3,13 +3,14 @@ import renderer, { act, ReactTestRenderer } from 'react-test-renderer'
 import type { Network } from '@avalabs/core-chains-sdk'
 import type { SwitchEthereumChainParams } from 'services/walletconnectv2/walletConnectCache/types'
 
-const mockOnUserApproved = jest.fn()
-const mockOnUserRejected = jest.fn()
+const mockOnApprove = jest.fn()
+const mockOnReject = jest.fn()
 let mockIsDeveloperMode = false
 
 type SheetProps = {
   confirm: { label: string; onPress: () => void }
   cancel: { label: string; onPress: () => void }
+  onClose: () => void
   alert?: { message: string }
   children: React.ReactNode
 }
@@ -30,12 +31,6 @@ jest.mock('react-redux', () => ({
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => true, back: jest.fn() }
 }))
-jest.mock('hooks/useDappConnectionV2', () => ({
-  useDappConnectionV2: () => ({
-    onUserApproved: mockOnUserApproved,
-    onUserRejected: mockOnUserRejected
-  })
-}))
 jest.mock('common/components/DappLogo', () => ({ DappLogo: () => null }))
 jest.mock('common/components/withWalletConnectCache', () => ({
   withWalletConnectCache: () => (component: unknown) => component
@@ -52,10 +47,16 @@ jest.mock('common/components/ActionSheet', () => {
 
 import { SwitchEthereumChainScreen } from './SwitchEthereumChainScreen'
 
-const network = {
+const sepolia = {
   chainId: 11155111,
   chainName: 'Ethereum Sepolia',
   isTestnet: true
+} as Network
+
+const ethereum = {
+  chainId: 1,
+  chainName: 'Ethereum',
+  isTestnet: false
 } as Network
 
 const request = {
@@ -67,11 +68,20 @@ const request = {
   }
 } as unknown as SwitchEthereumChainParams['request']
 
-const renderScreen = async (): Promise<ReactTestRenderer> => {
+const renderScreen = async (
+  network: Network = sepolia
+): Promise<ReactTestRenderer> => {
   let instance!: ReactTestRenderer
   await act(async () => {
     instance = renderer.create(
-      <SwitchEthereumChainScreen params={{ request, network }} />
+      <SwitchEthereumChainScreen
+        params={{
+          request,
+          network,
+          onApprove: mockOnApprove,
+          onReject: mockOnReject
+        }}
+      />
     )
   })
   return instance
@@ -81,6 +91,7 @@ describe('<SwitchEthereumChainScreen />', () => {
   beforeEach(() => {
     mockSheetProps = undefined
     mockIsDeveloperMode = false
+    jest.clearAllMocks()
   })
 
   it('names the requesting origin and the target network', async () => {
@@ -107,8 +118,8 @@ describe('<SwitchEthereumChainScreen />', () => {
 
     act(() => mockSheetProps?.confirm.onPress())
 
-    expect(mockOnUserApproved).toHaveBeenCalledWith(request)
-    expect(mockOnUserRejected).not.toHaveBeenCalled()
+    expect(mockOnApprove).toHaveBeenCalledTimes(1)
+    expect(mockOnReject).not.toHaveBeenCalled()
   })
 
   it('rejects the request on cancel', async () => {
@@ -116,14 +127,30 @@ describe('<SwitchEthereumChainScreen />', () => {
 
     act(() => mockSheetProps?.cancel.onPress())
 
-    expect(mockOnUserRejected).toHaveBeenCalledWith(request)
-    expect(mockOnUserApproved).not.toHaveBeenCalled()
+    expect(mockOnReject).toHaveBeenCalledTimes(1)
+    expect(mockOnApprove).not.toHaveBeenCalled()
+  })
+
+  it('rejects the request when the sheet is swiped away', async () => {
+    await renderScreen()
+
+    act(() => mockSheetProps?.onClose())
+
+    expect(mockOnReject).toHaveBeenCalledTimes(1)
+    expect(mockOnApprove).not.toHaveBeenCalled()
   })
 
   it('warns when switching to a testnet from mainnet mode', async () => {
     await renderScreen()
 
     expect(mockSheetProps?.alert?.message).toContain('testnet')
+  })
+
+  it('warns when switching to a mainnet from testnet mode', async () => {
+    mockIsDeveloperMode = true
+    await renderScreen(ethereum)
+
+    expect(mockSheetProps?.alert?.message).toContain('real funds')
   })
 
   it('shows no warning when the network matches the wallet mode', async () => {
