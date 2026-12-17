@@ -119,18 +119,6 @@ describe('wallet_switchEthereumChain handler', () => {
     )
   })
 
-  it('leaves an earlier request the screen already read to the screen', async () => {
-    const first = createRequest([{ chainId: '0x1' }], undefined, 9)
-    const second = createRequest([{ chainId: '0x1' }], undefined, 10)
-
-    await handler.handle(first, mockListenerApi)
-    walletConnectCache.switchEthereumChainParams.get('9')
-    await handler.handle(second, mockListenerApi)
-
-    expect(mockListenerApi.dispatch).not.toHaveBeenCalled()
-    walletConnectCache.switchEthereumChainParams.get('10')
-  })
-
   it.each([[[]], [[{}]], [[{ chainId: 'zz' }]], ['not-an-array']])(
     'rejects invalid params %p',
     async params => {

@@ -221,7 +221,7 @@ export function useEvmInjectedProvider(
       // corrected to the live chain. The re-assert is idempotent:
       // __coreProviderReassertChain drops a value equal to the shim's live
       // _chainId, so a same-origin SPA pushState (no chain change) does not churn
-      // listeners or fight a still-pending switch (React #185).
+      // listeners (React #185).
       //
       // Guard on the *resolved chain's* own vmName — NOT tabChainId/activeNetwork
       // — so a non-EVM chainId is never emitted to the EVM provider: a tab pinned

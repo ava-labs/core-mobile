@@ -220,8 +220,8 @@ export function buildEvmProviderShim({
       // is consulted (wallet_getPermissions, wallet_revokePermissions). The shim
       // keeps _accounts in sync via __coreProviderEmit on 'accountsChanged'.
 
-      // No optimistic _chainId update: the user must confirm first (WSR-PERM-009),
-      // and native emits chainChanged only on approval.
+      // No optimistic _chainId update (WSR-PERM-009): a dApp-requested switch only
+      // changes the page's chain when native emits chainChanged after approval.
       if (method === 'wallet_switchEthereumChain') {
         if (_pendingInteractive['wallet_switchEthereumChain']) {
           return Promise.reject({ code: ${JSON_RPC_RESOURCE_UNAVAILABLE_CODE}, message: 'wallet_switchEthereumChain already pending' });

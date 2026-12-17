@@ -631,7 +631,7 @@ export function createInjectedProviderRouter(
     if (!origin) return
     const controller = registerInFlight(id, origin)
     try {
-      // The add-network approval also covers the switch; no second prompt.
+      // The add-network approval is the only prompt; the tab switches after it.
       await requestSigning({
         method: 'wallet_addEthereumChain' as unknown as RpcMethod,
         params,
