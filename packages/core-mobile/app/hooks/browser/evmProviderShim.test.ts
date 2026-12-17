@@ -114,7 +114,7 @@ describe('buildEvmProviderShim', () => {
       expect(shim).toContain("window.__coreProviderEmit('chainChanged', data)")
     })
 
-    it('does not update the chain optimistically on wallet_switchEthereumChain (WSR-PERM-009)', () => {
+    it('does not update the chain optimistically on wallet_switchEthereumChain', () => {
       const shim = buildEvmProviderShim(defaultParams)
       const start = shim.indexOf("if (method === 'wallet_switchEthereumChain')")
       const end = shim.indexOf('if (INTERACTIVE_METHODS[method]', start)

@@ -533,7 +533,7 @@ export function createInjectedProviderRouter(
     emitEventForOrigin('chainChanged', `0x${chainId.toString(16)}`, origin)
   }
 
-  // WSR-PERM-009: a dApp may only change the tab's chain after the user confirms.
+  // A dApp may only change the tab's chain after the user confirms.
   const confirmAndSwitchChain = async (
     id: number,
     chainId: number
