@@ -89,9 +89,10 @@ const NodeDetailsScreen = (): JSX.Element => {
       width > 0 && Math.abs(prev - width) >= 1 ? width : prev
     )
   }, [])
+  // Fractional widths can round past the row width and wrap the last cell
   const cellWidth =
     gridWidth > 0
-      ? (gridWidth - STAT_GAP * (STAT_COLUMNS - 1)) / STAT_COLUMNS
+      ? Math.floor((gridWidth - STAT_GAP * (STAT_COLUMNS - 1)) / STAT_COLUMNS)
       : undefined
 
   const handlePrev = useCallback(() => setIndex(index - 1), [setIndex, index])
