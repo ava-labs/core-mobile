@@ -60,7 +60,7 @@ export const Details = ({
   title?: string
   areGroupsOpenByDefault?: boolean
   // Block explorer base URL of the request's network. When set, every address
-  // row gets an explicit "view in explorer" button (WSR-VERI-002).
+  // row gets an explicit "view in explorer" button.
   explorerUrl?: string
 }): JSX.Element => {
   const {

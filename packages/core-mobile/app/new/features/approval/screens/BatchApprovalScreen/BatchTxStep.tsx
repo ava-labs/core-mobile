@@ -28,7 +28,7 @@ export const BatchTxStep = ({
   // per-step `displayData.network` is empty simulation metadata, so the L2
   // symbol correction must be sourced from the request, not from displayData.
   chainId?: number
-  // Block explorer base URL of the request's network (WSR-VERI-002).
+  // Block explorer base URL of the request's network.
   explorerUrl?: string
   disabled?: boolean
   // The override calldata the parent already holds for this step, if any. This

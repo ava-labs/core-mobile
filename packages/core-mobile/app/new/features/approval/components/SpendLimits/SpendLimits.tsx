@@ -25,7 +25,7 @@ export const SpendLimits = ({
   spendLimits: SpendLimit[]
   hasBalanceChange?: boolean
   onSelect?: (spendLimit: SpendLimit) => void
-  // Block explorer base URL of the request's network (WSR-VERI-002).
+  // Block explorer base URL of the request's network.
   explorerUrl?: string
 }): JSX.Element | null => {
   if (spendLimits.length === 0) return null

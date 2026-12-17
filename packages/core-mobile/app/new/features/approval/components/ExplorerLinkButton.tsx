@@ -6,7 +6,7 @@ import { getAddressExplorerUrl } from '../utils/getAddressExplorerUrl'
 /**
  * Explicit "view in block explorer" button rendered next to an address on the
  * approval screen, so the user can independently verify recipients, contracts
- * and spenders before signing (WSR-VERI-002). Renders nothing when the network
+ * and spenders before signing. Renders nothing when the network
  * has no usable explorer URL.
  */
 export const ExplorerLinkButton = ({
