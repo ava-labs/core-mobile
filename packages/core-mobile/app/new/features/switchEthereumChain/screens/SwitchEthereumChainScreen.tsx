@@ -11,11 +11,6 @@ import { DappLogo } from 'common/components/DappLogo'
 import { selectIsDeveloperMode } from 'store/settings/advanced'
 import { getSwitchChainOrigin } from '../utils/getSwitchChainOrigin'
 
-/**
- * Confirmation shown before an in-app browser dApp switches the tab's chain
- * (`wallet_switchEthereumChain`, or `wallet_addEthereumChain` for a chain Core
- * already knows). Rejecting returns EIP-1193 4001 and leaves the chain as is.
- */
 export const SwitchEthereumChainScreen = ({
   params: { request, network, onApprove, onReject }
 }: {

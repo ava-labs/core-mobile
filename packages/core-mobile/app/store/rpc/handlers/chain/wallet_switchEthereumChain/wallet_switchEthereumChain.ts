@@ -28,13 +28,10 @@ class WalletSwitchEthereumChainHandler
 {
   methods = [RpcMethod.WALLET_SWITCH_ETHEREUM_CHAIN]
 
-  // Ids cached for the screen and possibly not yet read by it.
   private cachedRequestIds = new Set<string>()
 
-  // A second request that arrives before the screen mounts replaces the route
-  // params, so the earlier entry would never be read and its dApp request would
-  // hang. Reject those here; entries the screen already read throw on `get` and
-  // are superseded by withWalletConnectCache instead.
+  // A second navigate before the screen mounts replaces its params, so an
+  // earlier entry would never be read and its dApp request would hang.
   private rejectUnreadRequests(): void {
     for (const id of this.cachedRequestIds) {
       try {
@@ -50,16 +47,13 @@ class WalletSwitchEthereumChainHandler
     request: WalletSwitchEthereumChainRpcRequest,
     listenerApi: AppListenerEffectAPI
   ): HandleResponse => {
-    // WalletConnect: requests carry their own chainId (multi-chain session), so
-    // there is no persistent chain to switch — keep returning success so dApps
-    // don't get a method-not-supported error.
+    // WalletConnect requests carry their own chainId, so there is no chain to
+    // switch; succeed so dApps don't see method-not-supported.
     if (request.provider !== RpcProvider.CORE_MOBILE) {
       return { success: true, value: null }
     }
 
-    // In-app browser: the injected provider switches the tab's chain only after
-    // the user confirms here (WSR-PERM-009). The router has already rejected
-    // unknown chains (4902) and no-op'd a switch to the active chain.
+    // The router has already rejected unknown chains and no-op'd the active one.
     const chainId = parseRequestedChainId(request.data.params.request.params)
     if (chainId === undefined) {
       return {

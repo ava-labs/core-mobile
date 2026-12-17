@@ -174,7 +174,6 @@ export function buildEvmProviderShim({
   // legitimately re-emits the current chainId to flip _connected back on, is
   // unaffected by this dedupe.
   window.__coreProviderReassertChain = function(data) {
-    // Compare numerically so the dedupe doesn't depend on hex formatting.
     if (parseInt(data, 16) === parseInt(_chainId, 16)) return;
     window.__coreProviderEmit('chainChanged', data);
   };
@@ -221,11 +220,8 @@ export function buildEvmProviderShim({
       // is consulted (wallet_getPermissions, wallet_revokePermissions). The shim
       // keeps _accounts in sync via __coreProviderEmit on 'accountsChanged'.
 
-      // wallet_switchEthereumChain: forwarded to native, which asks the user to
-      // confirm before switching (WSR-PERM-009). Local chain state is NOT
-      // updated optimistically: native emits chainChanged (via
-      // __coreProviderEmit) only after the user approves, so a rejected or
-      // cancelled switch never changes eth_chainId or fires chainChanged.
+      // No optimistic _chainId update: the user must confirm first (WSR-PERM-009),
+      // and native emits chainChanged only on approval.
       if (method === 'wallet_switchEthereumChain') {
         if (_pendingInteractive['wallet_switchEthereumChain']) {
           return Promise.reject({ code: ${JSON_RPC_RESOURCE_UNAVAILABLE_CODE}, message: 'wallet_switchEthereumChain already pending' });

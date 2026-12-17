@@ -1089,7 +1089,6 @@ describe('createInjectedProviderRouter', () => {
           signal: expect.any(AbortSignal)
         })
       )
-      // nothing switches while the prompt is open
       expect(setBrowserNetworkSpy).not.toHaveBeenCalled()
       expect(sendResponse).not.toHaveBeenCalled()
 
@@ -1273,7 +1272,6 @@ describe('createInjectedProviderRouter', () => {
           params: [{ chainId: '0x1' }]
         })
       )
-      // keeps the trusted RPC of the known chain, not the dApp-supplied one
       expect(setBrowserNetworkSpy).toHaveBeenCalledWith({
         chainId: 1,
         rpcUrl: 'https://eth.llamarpc.com'

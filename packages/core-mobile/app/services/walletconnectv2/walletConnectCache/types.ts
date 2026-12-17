@@ -107,8 +107,6 @@ export type SwitchEthereumChainParams = {
   request: WalletSwitchEthereumChainRpcRequest
   network: Network
   onApprove: () => void
-  // Also called by withWalletConnectCache when a newer request supersedes this
-  // one, so the replaced dApp request settles instead of hanging.
   onReject: () => void
 }
 

@@ -387,7 +387,6 @@ describe('useEvmInjectedProvider', () => {
         expect(mockDispatch).toHaveBeenCalledWith(
           setTabChainId({ tabId: 'test-tab-id', chainId: 1 })
         )
-        // The shim no longer updates optimistically; native emits after approval.
         expect(mockInjectJavaScript).toHaveBeenCalledWith(
           expect.stringContaining('__coreProviderEmit("chainChanged", "0x1")')
         )

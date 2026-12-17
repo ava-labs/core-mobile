@@ -523,10 +523,6 @@ export function createInjectedProviderRouter(
     }
   }
 
-  // Point this tab at `chainId` (persisted per tab, survives eviction/remount)
-  // and tell the page. The browser network routes all subsequent RPC calls in
-  // this session to the new chain. Emitted only AFTER the user approved — the
-  // shim does not update its chain optimistically (WSR-PERM-009).
   const applyTabChainSwitch = (
     chainId: number,
     rpcUrl: string,
@@ -537,10 +533,7 @@ export function createInjectedProviderRouter(
     emitEventForOrigin('chainChanged', `0x${chainId.toString(16)}`, origin)
   }
 
-  // Ask the user to confirm switching this tab to a chain Core already knows,
-  // naming the dApp origin and the target network (WSR-PERM-009). On approval
-  // switch and respond null; on rejection (EIP-1193 4001) or a cross-origin
-  // abort, respond with the error and leave the chain untouched.
+  // WSR-PERM-009: a dApp may only change the tab's chain after the user confirms.
   const confirmAndSwitchChain = async (
     id: number,
     chainId: number
@@ -602,7 +595,6 @@ export function createInjectedProviderRouter(
       )
       return
     }
-    // Already on the requested chain: nothing to confirm.
     if (requestedChainId === getBrowserNetwork().chainId) {
       sendResponse(id, null, null)
       return
@@ -620,10 +612,8 @@ export function createInjectedProviderRouter(
     const addHexChainId = addParam?.chainId
     const addRpcUrl = addParam?.rpcUrls?.[0]
 
-    // A chain Core already knows is not added again (the handler keeps its
-    // trusted config), so this request is effectively a chain switch: no-op
-    // when it is already active, otherwise ask the user to confirm the switch
-    // exactly like wallet_switchEthereumChain (WSR-PERM-009).
+    // Known chain: treat as a switch and keep Core's trusted RPC, ignoring the
+    // dApp-supplied rpcUrls.
     const existingChainId =
       addHexChainId !== undefined ? parseInt(addHexChainId, 16) : NaN
     if (!isNaN(existingChainId) && existingChainId in getAllNetworks()) {
@@ -641,8 +631,7 @@ export function createInjectedProviderRouter(
     if (!origin) return
     const controller = registerInFlight(id, origin)
     try {
-      // The add-network approval screen is the confirmation for adding AND
-      // switching to the new chain.
+      // The add-network approval also covers the switch; no second prompt.
       await requestSigning({
         method: 'wallet_addEthereumChain' as unknown as RpcMethod,
         params,
