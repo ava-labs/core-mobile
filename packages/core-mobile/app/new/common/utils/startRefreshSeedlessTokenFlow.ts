@@ -2,9 +2,6 @@ import { OidcPayload } from 'seedless/types'
 import { Result } from 'types/result'
 import { RefreshSeedlessTokenFlowErrors } from 'seedless/errors'
 import SecureStorageService, { KeySlot } from 'security/SecureStorageService'
-import CoreSeedlessAPIService, {
-  SeedlessUserRegistrationResult
-} from 'seedless/services/CoreSeedlessAPIService'
 import AppleSignInService from 'services/socialSignIn/apple/AppleSignInService'
 import GoogleSigninService from 'services/socialSignIn/google/GoogleSigninService'
 import Logger from 'utils/Logger'
@@ -83,9 +80,7 @@ export async function startRefreshSeedlessTokenFlow(
     }
   }
 
-  const result = await CoreSeedlessAPIService.register(identity)
-
-  if (result === SeedlessUserRegistrationResult.ALREADY_REGISTERED) {
+  if (identity.user_info) {
     const loginResult = await session.requestOidcAuth(oidcTokenResult.oidcToken)
     const mfaId = loginResult.mfaId()
 
