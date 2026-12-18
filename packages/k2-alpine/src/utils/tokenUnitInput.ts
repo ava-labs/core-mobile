@@ -97,3 +97,19 @@ export function computeMaxLength(
   const sanitized = front?.replace(/^0+(?!$)/, '') ?? ''
   return sanitized.length + 1 + maxDecimals
 }
+
+/**
+ * Rescales a TokenUnit to `maxDecimals` with bigint math. Extra decimals are
+ * truncated, so the result never exceeds the input.
+ */
+export function rescaleTokenUnit(
+  value: TokenUnit,
+  maxDecimals: number,
+  symbol: string
+): TokenUnit {
+  const diff = maxDecimals - value.getMaxDecimals()
+  const subUnit = value.toSubUnit()
+  const scaled =
+    diff >= 0 ? subUnit * 10n ** BigInt(diff) : subUnit / 10n ** BigInt(-diff)
+  return new TokenUnit(scaled, maxDecimals, symbol)
+}

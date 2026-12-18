@@ -3,6 +3,7 @@ import { Sx, SxProp } from 'dripsy'
 import { TokenUnit } from '@avalabs/core-utils-sdk'
 import { View } from '../Primitives'
 import { Button } from '../Button/Button'
+import { rescaleTokenUnit } from '../../utils/tokenUnitInput'
 import { TokenUnitInput, TokenUnitInputHandle } from './TokenUnitInput'
 
 export interface TokenUnitInputPreset {
@@ -77,11 +78,19 @@ export const TokenUnitInputWidget = ({
   )
   const textInputRef = useRef<TokenUnitInputHandle>(null)
 
+  // `balance` may carry more decimals than `token` (e.g. a C-Chain balance
+  // for an X/P amount), so rescale to match what typed input emits.
+  const percentOfBalance = useCallback(
+    (percent: number): TokenUnit =>
+      rescaleTokenUnit(balance.mul(percent), token.maxDecimals, token.symbol),
+    [balance, token.maxDecimals, token.symbol]
+  )
+
   const handlePressButton = (button: AmountButton, index: number): void => {
-    // Build the TokenUnit without a float round-trip: percentage presets come
-    // straight from `balance.mul` (bigint math), fixed presets round to the
-    // nearest subunit. Going through `displayValue * 10 ** decimals` could
-    // diverge by a subunit from the bigint parsing `TokenUnitInput` uses.
+    // Build the TokenUnit without a float round-trip: percentage presets use
+    // bigint math, fixed presets round to the nearest subunit. Going through
+    // `displayValue * 10 ** decimals` could diverge by a subunit from the
+    // bigint parsing `TokenUnitInput` uses.
     const valueUnit =
       button.value !== undefined
         ? new TokenUnit(
@@ -89,7 +98,7 @@ export const TokenUnitInputWidget = ({
             token.maxDecimals,
             token.symbol
           )
-        : balance.mul(button.percent ?? 0)
+        : percentOfBalance(button.percent ?? 0)
     textInputRef.current?.setValue(
       valueUnit.toDisplay({ asNumber: true }).toString()
     )
@@ -111,13 +120,14 @@ export const TokenUnitInputWidget = ({
           isSelected:
             b.value !== undefined
               ? value.toDisplay({ asNumber: true }) === b.value
-              : value.toDisplay() === balance.mul(b.percent ?? 0).toDisplay()
+              : value.toDisplay() ===
+                percentOfBalance(b.percent ?? 0).toDisplay()
         }))
       )
 
       onChange?.(value)
     },
-    [onChange, balance]
+    [onChange, percentOfBalance]
   )
 
   return (
