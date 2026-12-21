@@ -330,8 +330,10 @@ class TransactionsPage {
       return
     }
     // Stake v2 replaced the button with a "Slide to stake" control
-    const slider = selectors.getByText(txLoc.slideToStake)
+    // The slider's container carries the label and the disabled state
+    const slider = $(`~${txLoc.slideToStake}`)
     await actions.waitFor(slider, 20000)
+    await slider.waitForEnabled({ timeout: 20000 })
     const { y } = await slider.getLocation()
     const { height } = await slider.getSize()
     const { width } = await driver.getWindowSize()
