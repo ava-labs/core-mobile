@@ -344,10 +344,22 @@ class TransactionsPage {
       .move({ duration: 800, x: Math.round(width * 0.95), y: sliderY })
       .up()
       .perform()
+    // The success screen only stays up for 2 seconds, so poll for either message
+    const fastStakeSuccess = selectors.getBySomeTextV2(txLoc.fastStakeSuccess)
+    const delegateSuccess = selectors.getBySomeTextV2(txLoc.delegateSuccess)
+    await driver.waitUntil(
+      async () =>
+        (await fastStakeSuccess.isExisting()) ||
+        (await delegateSuccess.isExisting()),
+      { timeout: 40000, interval: 250, timeoutMsg: 'Stake did not succeed' }
+    )
   }
 
   async stake(amount = '1', duration = '1 Day') {
-    await this.tapAddCard(this.transactionOnboardingNext)
+    // Stake v2 asks for a staking method before the amount
+    const fastStake = selectors.getByText(txLoc.fastStake)
+    await this.tapAddCard(fastStake)
+    await actions.tap(fastStake)
     await this.dismissTransactionOnboarding()
     await this.enterAmount(amount)
     await this.tapNext()

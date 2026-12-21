@@ -17,7 +17,9 @@ import {
 
 const ARTIFACTS_DIR = path.join(__dirname, 'artifacts')
 
+// Opt-in: screenshots and page source can show the recovery phrase or private keys
 const saveFailureArtifacts = async (name: string): Promise<void> => {
+  if (!process.env.E2E_SAVE_ARTIFACTS) return
   try {
     const base = path.join(
       ARTIFACTS_DIR,
