@@ -15,6 +15,22 @@ import {
   unusedPlatformCaps
 } from './helpers/resolve-local-device'
 
+const ARTIFACTS_DIR = path.join(__dirname, 'artifacts')
+
+const saveFailureArtifacts = async (name: string): Promise<void> => {
+  try {
+    const base = path.join(
+      ARTIFACTS_DIR,
+      `${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 120)}_${Date.now()}`
+    )
+    fs.mkdirSync(ARTIFACTS_DIR, { recursive: true })
+    await driver.saveScreenshot(`${base}.png`)
+    fs.writeFileSync(`${base}.xml`, await driver.getPageSource())
+  } catch (e) {
+    console.log('Could not save failure artifacts:', e)
+  }
+}
+
 const loadE2EEnvFile = (): void => {
   // Bitrise sets CI=true and provides E2E vars itself, so only local runs get the default file
   if (process.env.CI) {
@@ -273,8 +289,13 @@ export const config: WebdriverIO.Config = {
     await new Promise(res => setTimeout(res, 500))
   },
 
+  afterHook: async (test, _, { passed }) => {
+    if (!passed) await saveFailureArtifacts(`${test.parent} ${test.title}`)
+  },
+
   // hook afterTest: make or get testCase and send result after test
   afterTest: async (test, _, { passed, error }) => {
+    if (!passed) await saveFailureArtifacts(`${test.parent} ${test.title}`)
     if (!isTestRailEnabled) return
     const sectionTitle = test.parent
     const sectionId = sectionCache[sectionTitle]

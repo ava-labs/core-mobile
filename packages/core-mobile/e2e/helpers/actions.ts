@@ -412,7 +412,13 @@ async function pasteText(
     const encodedText = Buffer.from(text, 'utf-8').toString('base64')
     await driver.setClipboard(encodedText)
     await inputElement.longPress({ x: 0, y: 0, duration: 600 })
-    await click(selectors.getByText('Paste'))
+    const pasteMenu = selectors.getByText('Paste')
+    // The iOS edit menu does not always open on the first long press
+    if (await isElementVisible(pasteMenu, 5000)) {
+      await click(pasteMenu)
+    } else {
+      await type(inputElement, text)
+    }
   } else {
     await type(inputElement, text)
   }

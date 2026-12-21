@@ -419,7 +419,8 @@ class CommonElsPage {
       (await actions.getVisible(element)) &&
       (await actions.getVisible(this.backButton))
 
-    while (backBtn) {
+    let attempts = 0
+    while (backBtn && attempts++ < 5) {
       await actions.tap(this.backButton)
       await actions.delay(500)
       backBtn =
@@ -432,7 +433,21 @@ class CommonElsPage {
     if (driver.isAndroid) {
       await driver.back()
     } else {
-      await actions.dragAndDrop(element, [0, 1500])
+      // Drag from the sheet's grabber: dragging from the middle only scrolls
+      // the sheet content when it is taller than the screen
+      const { x, y } = await element.getLocation()
+      const { width } = await element.getSize()
+      const { height } = await driver.getWindowSize()
+      const startX = Math.round(x + width / 2)
+      const startY = Math.round(y + 15)
+      await driver
+        .action('pointer', { parameters: { pointerType: 'touch' } })
+        .move({ x: startX, y: startY })
+        .down()
+        .pause(100)
+        .move({ duration: 300, x: startX, y: height - 10 })
+        .up()
+        .perform()
     }
     await actions.delay(1000)
     console.log('Dismissed bottom sheet')

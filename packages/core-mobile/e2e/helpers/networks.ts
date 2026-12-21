@@ -109,10 +109,6 @@ export const networks: Network[] = [
     haveToggle: true
   },
   {
-    name: common.bnbChain,
-    haveToggle: true
-  },
-  {
     name: common.polygon,
     haveToggle: true
   }

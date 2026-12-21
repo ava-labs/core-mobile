@@ -123,7 +123,7 @@ scripts live in [`../scripts/devicefarm/`](../scripts/devicefarm/)
 ## Wallet funding requirements
 
 The `E2E_MNEMONIC` wallet needs **at least two accounts** ("Account 2" with
-address `0xE7B7...5293` is the send/NFT recipient, so funds stay inside the
+address `0x1300...1443` is the send/NFT recipient, so funds stay inside the
 wallet and only gas is burned). Keep the following balances on **Account 1**;
 the amounts below are per full run — fund a comfortable multiple so repeated
 runs don't drain the wallet.
