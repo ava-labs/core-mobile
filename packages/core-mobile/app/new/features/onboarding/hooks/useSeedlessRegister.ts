@@ -3,6 +3,9 @@ import { useSelector } from 'react-redux'
 import { showAlert } from '@avalabs/k2-alpine'
 import SecureStorageService, { KeySlot } from 'security/SecureStorageService'
 import { OidcProviders } from 'seedless/consts'
+import CoreSeedlessAPIService, {
+  SeedlessUserRegistrationResult
+} from 'seedless/services/CoreSeedlessAPIService'
 import SeedlessService from 'seedless/services/SeedlessService'
 import { MFA, OidcPayload } from 'seedless/types'
 import AnalyticsService from 'services/analytics/AnalyticsService'
@@ -21,6 +24,7 @@ import { MfaType } from '../types/types'
 type SeedlessRegisterStage =
   | 'oidc-token'
   | 'identity-proof'
+  | 'register'
   | 'auth'
   | 'secure-store'
   | 'post-auth'
@@ -125,9 +129,12 @@ export const useSeedlessRegister = (): ReturnType => {
         oidcToken
       )
 
-      // Signups are closed: only an account that already exists in the
-      // CubeSigner org carries user_info on its identity proof.
-      if (!identity.user_info) {
+      stage = 'register'
+      const result = await CoreSeedlessAPIService.register(identity)
+
+      // The backend has closed new seedless signups. Existing users never get
+      // here: for them register() answers ALREADY_REGISTERED.
+      if (result === SeedlessUserRegistrationResult.SIGNUPS_CLOSED) {
         showAlert({
           title: 'Social login unavailable',
           description:
@@ -158,28 +165,47 @@ export const useSeedlessRegister = (): ReturnType => {
       stage = 'post-auth'
       const mfaId = signResponse.mfaId()
 
-      if (isMfaRequired && mfaId) {
-        const mfaMethods = identity.user_info.configured_mfa
+      if (result === SeedlessUserRegistrationResult.ALREADY_REGISTERED) {
+        if (isMfaRequired && mfaId) {
+          const mfaMethods = identity.user_info?.configured_mfa
 
-        if (mfaMethods && mfaMethods.length > 0) {
-          onVerifyMfaMethod({ oidcToken, mfaId }, mfaMethods)
+          if (mfaMethods && mfaMethods.length > 0) {
+            onVerifyMfaMethod({ oidcToken, mfaId }, mfaMethods)
+            AnalyticsService.capture('SeedlessSignIn', {
+              oidcProvider: oidcProvider
+            })
+          } else {
+            // Explicitly set false for ALREADY_REGISTERED users without MFA
+            // (defensive: don't rely on resetSeedlessAuth being called)
+            setIsNewSeedlessUser(false)
+            onRegisterMfaMethods({ oidcToken, mfaId })
+            AnalyticsService.capture('SeedlessSignUp', {
+              oidcProvider: oidcProvider
+            })
+          }
+        } else {
+          onAccountVerified()
           AnalyticsService.capture('SeedlessSignIn', {
             oidcProvider: oidcProvider
           })
-        } else {
-          // Explicitly set false for existing users without MFA
-          // (defensive: don't rely on resetSeedlessAuth being called)
-          setIsNewSeedlessUser(false)
+        }
+      } else if (result === SeedlessUserRegistrationResult.APPROVED) {
+        // Newly registered user - IS a new user (eligible for Nest Egg campaign)
+        setIsNewSeedlessUser(true)
+        if (isMfaRequired && mfaId) {
           onRegisterMfaMethods({ oidcToken, mfaId })
+          AnalyticsService.capture('SeedlessSignUp', {
+            oidcProvider: oidcProvider
+          })
+        } else {
+          onRegisterMfaMethods()
           AnalyticsService.capture('SeedlessSignUp', {
             oidcProvider: oidcProvider
           })
         }
       } else {
-        onAccountVerified()
-        AnalyticsService.capture('SeedlessSignIn', {
-          oidcProvider: oidcProvider
-        })
+        stage = 'register'
+        throw new Error(SeedlessUserRegistrationResult.ERROR)
       }
     } catch (error) {
       const ctx = extractErrorContext(error)
@@ -193,7 +219,7 @@ export const useSeedlessRegister = (): ReturnType => {
         })
         Logger.error(`useSeedlessRegister error [${stage}]`, error)
       }
-      throw new Error('ERROR')
+      throw new Error(SeedlessUserRegistrationResult.ERROR)
     } finally {
       setIsRegistering(false)
     }

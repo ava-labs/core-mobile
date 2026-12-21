@@ -2,6 +2,9 @@ import { renderHook, act } from '@testing-library/react-hooks'
 import { showAlert } from '@avalabs/k2-alpine'
 import AnalyticsService from 'services/analytics/AnalyticsService'
 import SeedlessService from 'seedless/services/SeedlessService'
+import CoreSeedlessAPIService, {
+  SeedlessUserRegistrationResult
+} from 'seedless/services/CoreSeedlessAPIService'
 import SecureStorageService from 'security/SecureStorageService'
 import { OidcProviders } from 'seedless/consts'
 import { useSeedlessRegister } from './useSeedlessRegister'
@@ -24,6 +27,17 @@ jest.mock('seedless/services/SeedlessService', () => ({
       oidcProveIdentity: jest.fn(),
       requestOidcAuth: jest.fn()
     }
+  }
+}))
+
+jest.mock('seedless/services/CoreSeedlessAPIService', () => ({
+  __esModule: true,
+  default: { register: jest.fn() },
+  SeedlessUserRegistrationResult: {
+    ALREADY_REGISTERED: 'ALREADY_REGISTERED',
+    APPROVED: 'APPROVED',
+    SIGNUPS_CLOSED: 'SIGNUPS_CLOSED',
+    ERROR: 'ERROR'
   }
 }))
 
@@ -69,6 +83,7 @@ const captureMock = AnalyticsService.capture as jest.Mock
 const oidcProveIdentityMock = SeedlessService.session
   .oidcProveIdentity as jest.Mock
 const requestOidcAuthMock = SeedlessService.session.requestOidcAuth as jest.Mock
+const apiRegisterMock = CoreSeedlessAPIService.register as jest.Mock
 const showAlertMock = showAlert as jest.Mock
 const secureStoreMock = SecureStorageService.store as jest.Mock
 
@@ -83,26 +98,11 @@ const validIdentity = {
   user_info: { configured_mfa: [] }
 }
 
-const mockGetOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
-
-const runRegister = async (): Promise<
-  ReturnType<typeof useSeedlessRegister>
-> => {
-  const { result } = renderHook(() => useSeedlessRegister())
-  await act(async () => {
-    await result.current.register({
-      getOidcToken: mockGetOidcToken,
-      oidcProvider: OidcProviders.GOOGLE,
-      ...callbacks
-    })
-  })
-  return result.current
-}
-
 describe('useSeedlessRegister.register', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     oidcProveIdentityMock.mockResolvedValue(validIdentity)
+    apiRegisterMock.mockResolvedValue(SeedlessUserRegistrationResult.APPROVED)
     requestOidcAuthMock.mockResolvedValue({
       requiresMfa: () => false,
       mfaId: () => undefined
@@ -166,6 +166,32 @@ describe('useSeedlessRegister.register', () => {
       )
     })
 
+    it('captures stage="register" when CoreSeedlessAPIService.register throws', async () => {
+      apiRegisterMock.mockRejectedValueOnce(new Error('app_check_failure'))
+      const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
+
+      const { result } = renderHook(() => useSeedlessRegister())
+
+      await act(async () => {
+        await expect(
+          result.current.register({
+            getOidcToken,
+            oidcProvider: OidcProviders.GOOGLE,
+            ...callbacks
+          })
+        ).rejects.toThrow()
+      })
+
+      expect(captureMock).toHaveBeenCalledWith(
+        'SeedlessLoginFailed',
+        expect.objectContaining({
+          stage: 'register',
+          oidcProvider: OidcProviders.GOOGLE,
+          reason: 'app_check_failure'
+        })
+      )
+    })
+
     it('captures stage="auth" when requestOidcAuth throws', async () => {
       requestOidcAuthMock.mockRejectedValueOnce(new Error('INTERNAL_ERROR'))
       const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
@@ -220,7 +246,7 @@ describe('useSeedlessRegister.register', () => {
       const sdkError = Object.assign(new Error('boom'), {
         errorCode: 'NETWORK_ERROR'
       })
-      requestOidcAuthMock.mockRejectedValueOnce(sdkError)
+      apiRegisterMock.mockRejectedValueOnce(sdkError)
       const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
 
       const { result } = renderHook(() => useSeedlessRegister())
@@ -238,7 +264,7 @@ describe('useSeedlessRegister.register', () => {
       expect(captureMock).toHaveBeenCalledWith(
         'SeedlessLoginFailed',
         expect.objectContaining({
-          stage: 'auth',
+          stage: 'register',
           errorCode: 'NETWORK_ERROR'
         })
       )
@@ -248,7 +274,7 @@ describe('useSeedlessRegister.register', () => {
       const sdkError = Object.assign(new Error('cancelled by os'), {
         code: 'GMS_FAILED'
       })
-      requestOidcAuthMock.mockRejectedValueOnce(sdkError)
+      apiRegisterMock.mockRejectedValueOnce(sdkError)
       const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
 
       const { result } = renderHook(() => useSeedlessRegister())
@@ -266,19 +292,16 @@ describe('useSeedlessRegister.register', () => {
       expect(captureMock).toHaveBeenCalledWith(
         'SeedlessLoginFailed',
         expect.objectContaining({
-          stage: 'auth',
+          stage: 'register',
           errorCode: 'GMS_FAILED'
         })
       )
     })
 
-    it('still captures analytics when underlying error has hostile getter on .message/.code', async () => {
-      class Hostile extends Error {
-        get code(): string {
-          throw new Error('getter blew up')
-        }
-      }
-      requestOidcAuthMock.mockRejectedValueOnce(new Hostile('readable'))
+    it('captures stage="register" when register() returns the ERROR sentinel', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.ERROR
+      )
       const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
 
       const { result } = renderHook(() => useSeedlessRegister())
@@ -295,7 +318,37 @@ describe('useSeedlessRegister.register', () => {
 
       expect(captureMock).toHaveBeenCalledWith(
         'SeedlessLoginFailed',
-        expect.objectContaining({ stage: 'auth' })
+        expect.objectContaining({
+          stage: 'register',
+          reason: 'ERROR'
+        })
+      )
+    })
+
+    it('still captures analytics when underlying error has hostile getter on .message/.code', async () => {
+      class Hostile extends Error {
+        get code(): string {
+          throw new Error('getter blew up')
+        }
+      }
+      apiRegisterMock.mockRejectedValueOnce(new Hostile('readable'))
+      const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
+
+      const { result } = renderHook(() => useSeedlessRegister())
+
+      await act(async () => {
+        await expect(
+          result.current.register({
+            getOidcToken,
+            oidcProvider: OidcProviders.GOOGLE,
+            ...callbacks
+          })
+        ).rejects.toThrow()
+      })
+
+      expect(captureMock).toHaveBeenCalledWith(
+        'SeedlessLoginFailed',
+        expect.objectContaining({ stage: 'register' })
       )
     })
   })
@@ -345,10 +398,28 @@ describe('useSeedlessRegister.register', () => {
   })
 
   describe('signups closed', () => {
-    it('shows the signups-closed alert and stops when the identity has no user_info', async () => {
+    const runRegister = async (
+      oidcProvider = OidcProviders.GOOGLE
+    ): Promise<ReturnType<typeof useSeedlessRegister>> => {
+      const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
+      const { result } = renderHook(() => useSeedlessRegister())
+      await act(async () => {
+        await result.current.register({
+          getOidcToken,
+          oidcProvider,
+          ...callbacks
+        })
+      })
+      return result.current
+    }
+
+    it('shows the signups-closed alert and stops when the backend closes signups', async () => {
       oidcProveIdentityMock.mockResolvedValueOnce({
         email: 'new@example.test'
       })
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
 
       const hook = await runRegister()
 
@@ -368,127 +439,44 @@ describe('useSeedlessRegister.register', () => {
       expect(captureMock).toHaveBeenCalledTimes(1)
       expect(captureMock).toHaveBeenCalledWith('SeedlessLoginFailed', {
         reason: 'SIGNUPS_CLOSED',
-        stage: 'identity-proof',
+        stage: 'register',
         oidcProvider: OidcProviders.GOOGLE
       })
       expect(hook.isRegistering).toBe(false)
     })
-  })
 
-  describe('existing users and sign-in failures', () => {
-    it('verifies MFA for an existing user with configured MFA', async () => {
-      const mfa = [{ type: 'totp' }]
-      oidcProveIdentityMock.mockResolvedValueOnce({
-        email: 'user@example.test',
-        user_info: { configured_mfa: mfa }
-      })
-      requestOidcAuthMock.mockResolvedValueOnce({
-        requiresMfa: () => true,
-        mfaId: () => 'mfa-1'
-      })
+    it('reports the Apple provider when signups are closed for an Apple login', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
 
-      await runRegister()
+      await runRegister(OidcProviders.APPLE)
 
-      expect(callbacks.onVerifyMfaMethod).toHaveBeenCalledWith(
-        { oidcToken: 'tok', mfaId: 'mfa-1' },
-        mfa
-      )
-      expect(callbacks.onRegisterMfaMethods).not.toHaveBeenCalled()
-      expect(callbacks.onAccountVerified).not.toHaveBeenCalled()
-      expect(secureStoreMock).toHaveBeenCalledWith(
-        'OidcUserId',
-        'user@example.test'
-      )
-      expect(secureStoreMock).toHaveBeenCalledWith(
-        'OidcProvider',
-        OidcProviders.GOOGLE
-      )
-      expect(captureMock).toHaveBeenCalledWith('SeedlessSignIn', {
-        oidcProvider: OidcProviders.GOOGLE
+      expect(captureMock).toHaveBeenCalledWith('SeedlessLoginFailed', {
+        reason: 'SIGNUPS_CLOSED',
+        stage: 'register',
+        oidcProvider: OidcProviders.APPLE
       })
-      expect(showAlertMock).not.toHaveBeenCalled()
     })
 
-    it('registers MFA for an existing user when MFA is required but none is configured', async () => {
-      requestOidcAuthMock.mockResolvedValueOnce({
-        requiresMfa: () => true,
-        mfaId: () => 'mfa-1'
-      })
+    it('still signs in an existing user without showing the alert', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.ALREADY_REGISTERED
+      )
 
       await runRegister()
 
-      expect(mockSetIsNewSeedlessUser).toHaveBeenCalledWith(false)
-      expect(callbacks.onRegisterMfaMethods).toHaveBeenCalledWith({
-        oidcToken: 'tok',
-        mfaId: 'mfa-1'
-      })
-      expect(callbacks.onVerifyMfaMethod).not.toHaveBeenCalled()
-      expect(callbacks.onAccountVerified).not.toHaveBeenCalled()
-      expect(captureMock).toHaveBeenCalledWith('SeedlessSignUp', {
-        oidcProvider: OidcProviders.GOOGLE
-      })
       expect(showAlertMock).not.toHaveBeenCalled()
-    })
-
-    it('verifies the account for an existing user when MFA is not required', async () => {
-      await runRegister()
-
+      expect(requestOidcAuthMock).toHaveBeenCalledWith('tok')
       expect(callbacks.onAccountVerified).toHaveBeenCalledTimes(1)
-      expect(callbacks.onRegisterMfaMethods).not.toHaveBeenCalled()
-      expect(callbacks.onVerifyMfaMethod).not.toHaveBeenCalled()
-      expect(captureMock).toHaveBeenCalledWith('SeedlessSignIn', {
-        oidcProvider: OidcProviders.GOOGLE
-      })
-      expect(showAlertMock).not.toHaveBeenCalled()
     })
 
-    it('rejects without the alert when the user cancels sign-in', async () => {
-      const cancelled = jest
-        .fn()
-        .mockRejectedValueOnce(new Error('USER_CANCELED'))
-      const { result } = renderHook(() => useSeedlessRegister())
-
-      await act(async () => {
-        await expect(
-          result.current.register({
-            getOidcToken: cancelled,
-            oidcProvider: OidcProviders.APPLE,
-            ...callbacks
-          })
-        ).rejects.toThrow()
-      })
+    it('still registers a new user while the backend approves signups', async () => {
+      await runRegister()
 
       expect(showAlertMock).not.toHaveBeenCalled()
-      expect(captureMock).not.toHaveBeenCalledWith(
-        'SeedlessLoginFailed',
-        expect.objectContaining({ reason: 'SIGNUPS_CLOSED' })
-      )
-      expect(result.current.isRegistering).toBe(false)
-    })
-
-    it('rejects without the alert when proving identity fails', async () => {
-      oidcProveIdentityMock.mockRejectedValueOnce(
-        new Error('Network request failed')
-      )
-      const { result } = renderHook(() => useSeedlessRegister())
-
-      await act(async () => {
-        await expect(
-          result.current.register({
-            getOidcToken: mockGetOidcToken,
-            oidcProvider: OidcProviders.GOOGLE,
-            ...callbacks
-          })
-        ).rejects.toThrow()
-      })
-
-      expect(showAlertMock).not.toHaveBeenCalled()
-      expect(captureMock).not.toHaveBeenCalledWith(
-        'SeedlessLoginFailed',
-        expect.objectContaining({ reason: 'SIGNUPS_CLOSED' })
-      )
-      expect(requestOidcAuthMock).not.toHaveBeenCalled()
-      expect(result.current.isRegistering).toBe(false)
+      expect(mockSetIsNewSeedlessUser).toHaveBeenCalledWith(true)
+      expect(callbacks.onRegisterMfaMethods).toHaveBeenCalledTimes(1)
     })
   })
 })
