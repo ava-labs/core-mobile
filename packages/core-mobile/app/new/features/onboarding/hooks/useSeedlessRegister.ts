@@ -9,6 +9,7 @@ import CoreSeedlessAPIService, {
 import SeedlessService from 'seedless/services/SeedlessService'
 import { MFA, OidcPayload } from 'seedless/types'
 import AnalyticsService from 'services/analytics/AnalyticsService'
+import GoogleSigninService from 'services/socialSignIn/google/GoogleSigninService'
 import {
   selectIsSeedlessMfaAuthenticatorBlocked,
   selectIsSeedlessMfaPasskeyBlocked,
@@ -146,6 +147,13 @@ export const useSeedlessRegister = (): ReturnType => {
           stage,
           oidcProvider
         })
+        // Google remembers the account for the app. Without this the next tap
+        // reuses it silently and the user can never pick a different account.
+        if (oidcProvider === OidcProviders.GOOGLE) {
+          await GoogleSigninService.signOut().catch(error =>
+            Logger.warn('Google sign out after closed signups failed', error)
+          )
+        }
         return
       }
 
