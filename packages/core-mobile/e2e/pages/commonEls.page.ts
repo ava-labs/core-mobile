@@ -299,14 +299,12 @@ class CommonElsPage {
     filterDropdown = this.filterDropdown
   ) {
     await actions.delay(2000)
-    // A list left scrolled down hides the Filter button behind the collapsed header
+    // A list left scrolled down hides the Filter button behind the collapsed
+    // header. Swiping the app starts mid-screen, away from the system edge
+    // gestures, and scrolls whichever tab is showing
     if (driver.isIOS && !(await filterDropdown.isDisplayed())) {
-      const list = selectors.getById('portfolio_token_list')
       for (let i = 0; i < 5 && !(await filterDropdown.isDisplayed()); i++) {
-        await driver.execute('mobile: swipe', {
-          direction: 'down',
-          elementId: await list.elementId
-        })
+        await driver.execute('mobile: swipe', { direction: 'down' })
       }
     }
     await actions.click(filterDropdown)
