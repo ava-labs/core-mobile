@@ -460,11 +460,12 @@ class PortfolioPage {
       )
       await actions.waitFor(card)
       const label = await card.getAttribute('label')
-      const [, tokenBalance = '', , fiatBalance = ''] = label.split(', ')
+      // Tiny token balances split into extra parts, so find the fiat balance
+      // by its format: a currency symbol with no sign, unlike the price change
+      const [, tokenBalance = '', ...rest] = label.split(', ')
       assert.ok(
         /\d/.test(tokenBalance) &&
-          /\d/.test(fiatBalance) &&
-          !fiatBalance.endsWith('%'),
+          rest.some(part => /^\p{Sc}[\d.,]+$/u.test(part)),
         `Grid card ${index} is missing a balance: "${label}"`
       )
       return
