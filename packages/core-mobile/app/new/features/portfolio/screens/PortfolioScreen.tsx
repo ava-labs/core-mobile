@@ -128,7 +128,17 @@ const PortfolioHomeScreen = (): JSX.Element => {
   const [segmentedControlLayout, setSegmentedControlLayout] = useState<
     LayoutRectangle | undefined
   >()
-  const { filteredTokenList } = useSearchableTokenList({})
+  const { filteredTokenList, isLoading: isLoadingTokens } =
+    useSearchableTokenList({})
+  const hasTokens = filteredTokenList.length > 0
+  // Enabling or disabling a network reloads the balances from an empty list.
+  // Keep the action buttons mounted meanwhile: remounting them while Portfolio
+  // sits behind the Settings sheet leaves the header half laid out on iOS.
+  const [hadTokens, setHadTokens] = useState(hasTokens)
+  useEffect(() => {
+    if (hasTokens || !isLoadingTokens) setHadTokens(hasTokens)
+  }, [hasTokens, isLoadingTokens])
+  const showActionButtons = hasTokens || (isLoadingTokens && hadTokens)
   const selectedSegmentIndex = useSharedValue(0)
   const activeAccount = useFocusedSelector(selectActiveAccount)
   const isDeveloperMode = useFocusedSelector(selectIsDeveloperMode)
@@ -370,7 +380,7 @@ const PortfolioHomeScreen = (): JSX.Element => {
             reserves no space) when none. */}
         <StuckFundsBanner sx={{ marginHorizontal: 16, marginTop: 21 }} />
 
-        {filteredTokenList.length > 0 && (
+        {showActionButtons && (
           <ActionButtons
             buttons={actionButtons}
             contentContainerStyle={{
@@ -402,7 +412,7 @@ const PortfolioHomeScreen = (): JSX.Element => {
     isPrivacyModeEnabled,
     isDeveloperMode,
     renderMaskView,
-    filteredTokenList.length,
+    showActionButtons,
     actionButtons
   ])
 
