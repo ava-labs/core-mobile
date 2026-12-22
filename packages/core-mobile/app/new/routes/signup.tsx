@@ -124,7 +124,7 @@ export default function Signup(): JSX.Element {
       return
     }
     register({
-      getOidcToken: GoogleSigninService.signin,
+      getOidcToken: GoogleSigninService.signinWithAccountPicker,
       oidcProvider: OidcProviders.GOOGLE,
       onRegisterMfaMethods: handleRegisterMfaMethods,
       onVerifyMfaMethod: handleVerifyMfaMethod,

@@ -65,6 +65,16 @@ class GoogleSigninService {
     }
   }
 
+  // Plain signin() reuses the last Google account without asking. Signing out
+  // first brings the account picker back, so someone who was turned away or
+  // backed out of onboarding can pick a different account.
+  signinWithAccountPicker = async (): Promise<OidcPayload> => {
+    await this.signOut().catch(error =>
+      Logger.warn('Google sign out before sign in failed', error)
+    )
+    return this.signin()
+  }
+
   async signOut(): Promise<null> {
     return GoogleSignin.signOut()
   }
