@@ -362,7 +362,7 @@ class PortfolioPage {
       `${portfolio.portfolioTokenItem}${normalizedToken}`
     )
     // Swipe inside the token list, away from the screen edges and their system gestures
-    if (driver.isIOS && (await row.isExisting())) {
+    if (driver.isIOS) {
       const listId = await this.portfolioTokenList.elementId
       for (let i = 0; i < 5 && !(await row.isDisplayed()); i++) {
         await driver.execute('mobile: swipe', {
@@ -450,9 +450,12 @@ class PortfolioPage {
     if (!isListView && driver.isIOS) {
       // iOS reads each grid card as one element, so its balances are only in its label:
       // "<name>, <token balance>, <symbol>, <fiat balance>, <change>"
+      await selectors
+        .getById('list_fiat_balance__0')
+        .waitForExist({ timeout: 20000, reverse: true })
       await actions.waitFor(
         $(
-          `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+, .+"\`][${
+          `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+"\`][${
             index + 1
           }]`
         )
@@ -762,7 +765,7 @@ class PortfolioPage {
     const start = performance.now()
     await actions.waitFor(this.portfolioBalanceHeader)
     await actions.isNotVisible(commonElsPage.inProgress)
-    await actions.waitFor(this.portfolioTokenList)
+    await actions.waitForDisplayed(this.portfolioTokenList)
     await actions.waitFor(
       selectors.getById(`${portfolio.portfolioTokenItem}${token}`)
     )
