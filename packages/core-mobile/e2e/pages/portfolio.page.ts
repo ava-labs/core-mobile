@@ -453,12 +453,19 @@ class PortfolioPage {
       await selectors
         .getById('list_fiat_balance__0')
         .waitForExist({ timeout: 20000, reverse: true })
-      await actions.waitFor(
-        $(
-          `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+"\`][${
-            index + 1
-          }]`
-        )
+      const card = $(
+        `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+"\`][${
+          index + 1
+        }]`
+      )
+      await actions.waitFor(card)
+      const label = await card.getAttribute('label')
+      const [, tokenBalance = '', , fiatBalance = ''] = label.split(', ')
+      assert.ok(
+        /\d/.test(tokenBalance) &&
+          /\d/.test(fiatBalance) &&
+          !fiatBalance.endsWith('%'),
+        `Grid card ${index} is missing a balance: "${label}"`
       )
       return
     }
