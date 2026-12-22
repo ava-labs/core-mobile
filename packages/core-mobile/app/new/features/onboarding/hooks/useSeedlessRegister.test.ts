@@ -6,6 +6,7 @@ import CoreSeedlessAPIService, {
   SeedlessUserRegistrationResult
 } from 'seedless/services/CoreSeedlessAPIService'
 import SecureStorageService from 'security/SecureStorageService'
+import GoogleSigninService from 'services/socialSignIn/google/GoogleSigninService'
 import { OidcProviders } from 'seedless/consts'
 import { useSeedlessRegister } from './useSeedlessRegister'
 
@@ -47,6 +48,11 @@ jest.mock('security/SecureStorageService', () => ({
   KeySlot: { OidcUserId: 'OidcUserId', OidcProvider: 'OidcProvider' }
 }))
 
+jest.mock('services/socialSignIn/google/GoogleSigninService', () => ({
+  __esModule: true,
+  default: { signOut: jest.fn() }
+}))
+
 jest.mock('services/passkey/PasskeyService', () => ({
   __esModule: true,
   default: { isSupported: false }
@@ -86,6 +92,7 @@ const requestOidcAuthMock = SeedlessService.session.requestOidcAuth as jest.Mock
 const apiRegisterMock = CoreSeedlessAPIService.register as jest.Mock
 const showAlertMock = showAlert as jest.Mock
 const secureStoreMock = SecureStorageService.store as jest.Mock
+const googleSignOutMock = GoogleSigninService.signOut as jest.Mock
 
 const callbacks = {
   onRegisterMfaMethods: jest.fn(),
@@ -108,6 +115,7 @@ describe('useSeedlessRegister.register', () => {
       mfaId: () => undefined
     })
     secureStoreMock.mockResolvedValue(undefined)
+    googleSignOutMock.mockResolvedValue(null)
   })
 
   describe('per-stage failure capture', () => {
@@ -459,6 +467,39 @@ describe('useSeedlessRegister.register', () => {
       })
     })
 
+    it('signs out of Google when signups are closed so the next attempt can pick another account', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
+
+      await runRegister(OidcProviders.GOOGLE)
+
+      expect(googleSignOutMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows only the alert when the Google sign-out fails', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
+      googleSignOutMock.mockRejectedValueOnce(new Error('sign out failed'))
+
+      const hook = await runRegister(OidcProviders.GOOGLE)
+
+      expect(showAlertMock).toHaveBeenCalledTimes(1)
+      expect(captureMock).toHaveBeenCalledTimes(1)
+      expect(hook.isRegistering).toBe(false)
+    })
+
+    it('does not sign out of Google when signups are closed for an Apple login', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
+
+      await runRegister(OidcProviders.APPLE)
+
+      expect(googleSignOutMock).not.toHaveBeenCalled()
+    })
+
     it('still signs in an existing user without showing the alert', async () => {
       apiRegisterMock.mockResolvedValueOnce(
         SeedlessUserRegistrationResult.ALREADY_REGISTERED
@@ -467,6 +508,7 @@ describe('useSeedlessRegister.register', () => {
       await runRegister()
 
       expect(showAlertMock).not.toHaveBeenCalled()
+      expect(googleSignOutMock).not.toHaveBeenCalled()
       expect(requestOidcAuthMock).toHaveBeenCalledWith('tok')
       expect(callbacks.onAccountVerified).toHaveBeenCalledTimes(1)
     })
