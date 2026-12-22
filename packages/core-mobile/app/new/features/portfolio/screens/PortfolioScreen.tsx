@@ -136,7 +136,7 @@ const PortfolioHomeScreen = (): JSX.Element => {
   // sits behind the Settings sheet leaves the header half laid out on iOS.
   const [hadTokens, setHadTokens] = useState(hasTokens)
   useEffect(() => {
-    if (!isLoadingTokens) setHadTokens(hasTokens)
+    if (hasTokens || !isLoadingTokens) setHadTokens(hasTokens)
   }, [hasTokens, isLoadingTokens])
   const showActionButtons = hasTokens || (isLoadingTokens && hadTokens)
   const selectedSegmentIndex = useSharedValue(0)
