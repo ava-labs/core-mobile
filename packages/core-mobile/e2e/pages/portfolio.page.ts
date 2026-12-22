@@ -358,9 +358,20 @@ class PortfolioPage {
 
   async tapToken(token = 'Avalanche') {
     const normalizedToken = token.replace(/\s(P|X)-Chain$/, '')
-    await actions.tap(
-      selectors.getById(`${portfolio.portfolioTokenItem}${normalizedToken}`)
+    const row = selectors.getById(
+      `${portfolio.portfolioTokenItem}${normalizedToken}`
     )
+    // Swipe inside the token list, away from the screen edges and their system gestures
+    if (driver.isIOS && (await row.isExisting())) {
+      const listId = await this.portfolioTokenList.elementId
+      for (let i = 0; i < 5 && !(await row.isDisplayed()); i++) {
+        await driver.execute('mobile: swipe', {
+          direction: 'up',
+          elementId: listId
+        })
+      }
+    }
+    await actions.tap(row)
   }
 
   async getFiatBalance() {
@@ -372,7 +383,8 @@ class PortfolioPage {
 
   async verifyOwnedTokenActionButtons(buttons: string[]) {
     for (const button of buttons) {
-      if (button) {
+      // Buy only shows for tokens the onramp provider offers in the current region
+      if (button && button !== 'Buy') {
         await actions.waitFor(selectors.getById(`action_button__${button}`))
       }
     }
@@ -395,6 +407,14 @@ class PortfolioPage {
 
   async tapFilterDropdown() {
     await actions.click(commonElsPage.filterDropdown)
+    try {
+      await actions.waitFor(
+        selectors.getBySomeText(commonEls.allNetworks),
+        5000
+      )
+    } catch (e) {
+      await actions.click(commonElsPage.filterDropdown)
+    }
   }
 
   async verifyNetworksAdded(networks: Network[]) {
@@ -427,6 +447,18 @@ class PortfolioPage {
   }
 
   async verifyAssetRow(index: number, isListView = true) {
+    if (!isListView && driver.isIOS) {
+      // iOS reads each grid card as one element, so its balances are only in its label:
+      // "<name>, <token balance>, <symbol>, <fiat balance>, <change>"
+      await actions.waitFor(
+        $(
+          `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+, .+"\`][${
+            index + 1
+          }]`
+        )
+      )
+      return
+    }
     const prefix = isListView ? 'list' : 'grid'
     await actions.waitFor(selectors.getById(`${prefix}_fiat_balance__${index}`))
     await actions.waitFor(
@@ -730,8 +762,8 @@ class PortfolioPage {
     const start = performance.now()
     await actions.waitFor(this.portfolioBalanceHeader)
     await actions.isNotVisible(commonElsPage.inProgress)
-    await actions.isVisible(this.portfolioTokenList)
-    await actions.isVisible(
+    await actions.waitFor(this.portfolioTokenList)
+    await actions.waitFor(
       selectors.getById(`${portfolio.portfolioTokenItem}${token}`)
     )
     return start

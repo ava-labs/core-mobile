@@ -299,8 +299,22 @@ class CommonElsPage {
     filterDropdown = this.filterDropdown
   ) {
     await actions.delay(2000)
+    // A list left scrolled down hides the Filter button behind the collapsed header
+    if (driver.isIOS && !(await filterDropdown.isDisplayed())) {
+      const list = selectors.getById('portfolio_token_list')
+      for (let i = 0; i < 5 && !(await filterDropdown.isDisplayed()); i++) {
+        await driver.execute('mobile: swipe', {
+          direction: 'down',
+          elementId: await list.elementId
+        })
+      }
+    }
     await actions.click(filterDropdown)
     await actions.delay(2000)
+    // On iOS the keyboard can open over the menu and cover its lower items
+    if (driver.isIOS && (await driver.isKeyboardShown())) {
+      await driver.hideKeyboard()
+    }
     await this.selectDropdownItem(item)
   }
 
