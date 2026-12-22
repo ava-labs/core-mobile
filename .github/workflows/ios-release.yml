@@ -1,0 +1,126 @@
+name: iOS Release
+
+# Replaces Bitrise workflows `ios` and `ios-internal`.
+# Runs ONLY on the release host (runner group ios-release). Two jobs on purpose:
+#   build-unsigned : runs all third-party build code, holds NO signing secrets
+#   sign-and-upload: environment-gated, runs only our pinned script + Apple tools
+# Keep every iOS upload in THIS file: run_number (used for the build number) counts per workflow file.
+
+on:
+  push:
+    tags: ['[0-9]*.[0-9]*.[0-9]*-rc*']
+  workflow_dispatch:
+    inputs:
+      scheme:
+        description: 'Which app to build'
+        type: choice
+        options: [AvaxWalletInternal, AvaxWallet]
+        default: AvaxWalletInternal
+
+permissions: {}
+
+concurrency:
+  group: ios-release-${{ github.ref }}-${{ inputs.scheme || 'tag' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo 'matrix={"include":[{"scheme":"AvaxWalletInternal","environment":"ios-testflight"},{"scheme":"AvaxWallet","environment":"ios-appstore"}]}' >> "$GITHUB_OUTPUT"
+          elif [ "${{ inputs.scheme }}" = "AvaxWallet" ]; then
+            echo 'matrix={"include":[{"scheme":"AvaxWallet","environment":"ios-appstore"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"scheme":"AvaxWalletInternal","environment":"ios-testflight"}]}' >> "$GITHUB_OUTPUT"
+          fi
+
+  build-unsigned:
+    needs: plan
+    runs-on: ${{ fromJSON('{"group":"ios-release","labels":["self-hosted","macOS","ARM64"]}') }}
+    timeout-minutes: 90
+    permissions: { contents: read }
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    environment: ios-build-config          # holds ENV_FILES_B64 only; no reviewers, restricted to main and v* tags
+    env:
+      SCHEME: ${{ matrix.scheme }}
+      PLATFORM: iOS
+      ENVIRONMENT: production
+      IOS_BUILD_NUMBER_OFFSET: ${{ vars.IOS_BUILD_NUMBER_OFFSET }}
+    outputs:
+      build_number: ${{ steps.v.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4          # TODO pin by SHA
+        with: { persist-credentials: false }
+      - name: Version
+        id: v
+        run: |
+          scripts/ci/ios-version.sh print | tee /dev/stderr | sed -n 's/^BUILD_NUMBER=\(.*\)/build_number=\1/p' >> "$GITHUB_OUTPUT"
+      - name: Install JS deps
+        run: corepack enable && yarn install --immutable && yarn setup
+      - name: App env files and Google services (from environment secret)
+        working-directory: packages/core-mobile
+        env: { ENV_FILES_B64: '${{ secrets.ENV_FILES_B64 }}' }
+        run: |
+          # secret = base64 of a tar.gz holding .env.production, .env.internal(+.e2e) and GoogleService-Info.plist.* / google-services.json.*
+          printf '%s' "$ENV_FILES_B64" | base64 -d | tar -xz
+          if [ "$SCHEME" = "AvaxWalletInternal" ]; then export APP_TITLE="Core Mobile Internal"; else export APP_TITLE="Core Mobile"; fi
+          echo "APP_TITLE=$APP_TITLE" >> "$GITHUB_ENV"
+          bash scripts/bitrise/setEnv.sh
+      - name: Pods
+        working-directory: packages/core-mobile
+        run: |
+          cp Gemfile Gemfile.lock ios/
+          cd ios && bundle config set path ../vendor/bundle && bundle install && bundle exec pod install
+      - name: Set version
+        run: scripts/ci/ios-version.sh apply
+      - name: Archive, signing disabled
+        working-directory: packages/core-mobile/ios
+        run: |
+          xcodebuild archive -workspace AvaxWallet.xcworkspace -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/$SCHEME.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/$SCHEME.xcarchive.tgz" "$SCHEME.xcarchive"
+          ( cd "$RUNNER_TEMP" && shasum -a 256 "$SCHEME.xcarchive.tgz" > "$SCHEME.xcarchive.tgz.sha256" )
+          cat "$RUNNER_TEMP/$SCHEME.xcarchive.tgz.sha256"
+      - uses: actions/upload-artifact@v4   # TODO pin by SHA
+        with:
+          name: archive-${{ matrix.scheme }}
+          path: |
+            ${{ runner.temp }}/${{ matrix.scheme }}.xcarchive.tgz
+            ${{ runner.temp }}/${{ matrix.scheme }}.xcarchive.tgz.sha256
+          retention-days: 7
+
+  sign-and-upload:
+    needs: [plan, build-unsigned]
+    runs-on: ${{ fromJSON('{"group":"ios-release","labels":["self-hosted","macOS","ARM64"]}') }}
+    timeout-minutes: 30
+    permissions: { contents: read }        # sparse checkout of scripts/ci only; no deps are installed
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    environment: ${{ matrix.environment }}  # ios-testflight (main/tags) or ios-appstore (two reviewers, v* tags)
+    env:
+      SCHEME: ${{ matrix.scheme }}
+      BUILD_NUMBER: ${{ needs.build-unsigned.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4          # TODO pin by SHA
+        with: { sparse-checkout: scripts/ci, persist-credentials: false }
+      - uses: actions/download-artifact@v4 # TODO pin by SHA
+        with: { name: 'archive-${{ matrix.scheme }}', path: '${{ runner.temp }}/in' }
+      - name: Verify archive hash
+        run: cd "$RUNNER_TEMP/in" && shasum -a 256 -c "$SCHEME.xcarchive.tgz.sha256" && tar -xzf "$SCHEME.xcarchive.tgz"
+      - name: Sign and upload to App Store Connect
+        env:
+          ARCHIVE_DIR: ${{ runner.temp }}/in
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: scripts/ci/ios-sign-and-upload.sh

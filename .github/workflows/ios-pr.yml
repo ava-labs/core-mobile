@@ -1,0 +1,45 @@
+name: iOS PR
+
+# Replaces Bitrise `_build-ios-simulator` for same-repo PRs. The required `Test` check stays in mobile-pr.yml.
+# Fork PRs never reach this file's runners: they are skipped, and runner group ios-ci excludes public-repo forks.
+on:
+  pull_request:
+    branches: [main]
+    paths: ['packages/core-mobile/ios/**', 'packages/core-mobile/package.json', 'yarn.lock', '.github/workflows/ios-pr.yml']
+
+permissions: {}
+
+concurrency:
+  group: ios-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  simulator-build:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON('{"group":"ios-ci","labels":["self-hosted","macOS","ARM64","tartelet"]}') }}
+    timeout-minutes: 60
+    permissions: { contents: read }
+    env:
+      APP_ENV: ci
+      CACHE_SCOPE: pr-${{ github.event.pull_request.number }}
+      CACHE_READ_SCOPES: pr-${{ github.event.pull_request.number }} main
+    steps:
+      - uses: actions/checkout@v4          # TODO pin by SHA
+        with: { persist-credentials: false }
+      - name: Install JS deps
+        run: corepack enable && yarn install --immutable && yarn setup
+      - name: Env (non-secret defaults)
+        working-directory: packages/core-mobile
+        run: cp .env.example .env
+      - name: Pods
+        working-directory: packages/core-mobile
+        run: |
+          cp Gemfile Gemfile.lock ios/
+          cd ios && bundle config set path ../vendor/bundle && bundle install && bundle exec pod install
+      - name: Build simulator app (arm64)
+        working-directory: packages/core-mobile/ios
+        run: |
+          export CC="ccache clang" CXX="ccache clang++"
+          xcodebuild -workspace AvaxWallet.xcworkspace -scheme AvaxWalletInternal -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ONLY_ACTIVE_ARCH=YES ARCHS=arm64 EXCLUDED_ARCHS=x86_64 | tail -20
