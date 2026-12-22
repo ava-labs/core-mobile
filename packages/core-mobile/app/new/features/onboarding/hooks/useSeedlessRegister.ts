@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
+import { showAlert } from '@avalabs/k2-alpine'
 import SecureStorageService, { KeySlot } from 'security/SecureStorageService'
 import { OidcProviders } from 'seedless/consts'
 import CoreSeedlessAPIService, {
@@ -130,6 +131,23 @@ export const useSeedlessRegister = (): ReturnType => {
 
       stage = 'register'
       const result = await CoreSeedlessAPIService.register(identity)
+
+      // The backend has closed new seedless signups. Existing users never get
+      // here: for them register() answers ALREADY_REGISTERED.
+      if (result === SeedlessUserRegistrationResult.SIGNUPS_CLOSED) {
+        showAlert({
+          title: 'Social login unavailable',
+          description:
+            'Creating a wallet using social logins is currently unavailable. You can still create a wallet using a recovery phrase.',
+          buttons: [{ text: 'Continue' }]
+        })
+        AnalyticsService.capture('SeedlessLoginFailed', {
+          reason: 'SIGNUPS_CLOSED',
+          stage,
+          oidcProvider
+        })
+        return
+      }
 
       stage = 'auth'
       const signResponse = await SeedlessService.session.requestOidcAuth(

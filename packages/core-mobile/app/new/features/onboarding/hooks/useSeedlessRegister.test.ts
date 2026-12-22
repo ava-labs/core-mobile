@@ -1,4 +1,5 @@
 import { renderHook, act } from '@testing-library/react-hooks'
+import { showAlert } from '@avalabs/k2-alpine'
 import AnalyticsService from 'services/analytics/AnalyticsService'
 import SeedlessService from 'seedless/services/SeedlessService'
 import CoreSeedlessAPIService, {
@@ -11,6 +12,8 @@ import { useSeedlessRegister } from './useSeedlessRegister'
 jest.mock('react-redux', () => ({
   useSelector: jest.fn(() => false)
 }))
+
+jest.mock('@avalabs/k2-alpine', () => ({ showAlert: jest.fn() }))
 
 jest.mock('services/analytics/AnalyticsService', () => ({
   __esModule: true,
@@ -33,6 +36,7 @@ jest.mock('seedless/services/CoreSeedlessAPIService', () => ({
   SeedlessUserRegistrationResult: {
     ALREADY_REGISTERED: 'ALREADY_REGISTERED',
     APPROVED: 'APPROVED',
+    SIGNUPS_CLOSED: 'SIGNUPS_CLOSED',
     ERROR: 'ERROR'
   }
 }))
@@ -80,6 +84,7 @@ const oidcProveIdentityMock = SeedlessService.session
   .oidcProveIdentity as jest.Mock
 const requestOidcAuthMock = SeedlessService.session.requestOidcAuth as jest.Mock
 const apiRegisterMock = CoreSeedlessAPIService.register as jest.Mock
+const showAlertMock = showAlert as jest.Mock
 const secureStoreMock = SecureStorageService.store as jest.Mock
 
 const callbacks = {
@@ -389,6 +394,89 @@ describe('useSeedlessRegister.register', () => {
         'SeedlessLoginFailed',
         expect.anything()
       )
+    })
+  })
+
+  describe('signups closed', () => {
+    const runRegister = async (
+      oidcProvider = OidcProviders.GOOGLE
+    ): Promise<ReturnType<typeof useSeedlessRegister>> => {
+      const getOidcToken = jest.fn().mockResolvedValue({ oidcToken: 'tok' })
+      const { result } = renderHook(() => useSeedlessRegister())
+      await act(async () => {
+        await result.current.register({
+          getOidcToken,
+          oidcProvider,
+          ...callbacks
+        })
+      })
+      return result.current
+    }
+
+    it('shows the signups-closed alert and stops when the backend closes signups', async () => {
+      oidcProveIdentityMock.mockResolvedValueOnce({
+        email: 'new@example.test'
+      })
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
+
+      const hook = await runRegister()
+
+      expect(showAlertMock).toHaveBeenCalledTimes(1)
+      expect(showAlertMock).toHaveBeenCalledWith({
+        title: 'Social login unavailable',
+        description:
+          'Creating a wallet using social logins is currently unavailable. You can still create a wallet using a recovery phrase.',
+        buttons: [{ text: 'Continue' }]
+      })
+      expect(requestOidcAuthMock).not.toHaveBeenCalled()
+      expect(secureStoreMock).not.toHaveBeenCalled()
+      expect(callbacks.onRegisterMfaMethods).not.toHaveBeenCalled()
+      expect(callbacks.onVerifyMfaMethod).not.toHaveBeenCalled()
+      expect(callbacks.onAccountVerified).not.toHaveBeenCalled()
+      expect(mockSetIsNewSeedlessUser).not.toHaveBeenCalled()
+      expect(captureMock).toHaveBeenCalledTimes(1)
+      expect(captureMock).toHaveBeenCalledWith('SeedlessLoginFailed', {
+        reason: 'SIGNUPS_CLOSED',
+        stage: 'register',
+        oidcProvider: OidcProviders.GOOGLE
+      })
+      expect(hook.isRegistering).toBe(false)
+    })
+
+    it('reports the Apple provider when signups are closed for an Apple login', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.SIGNUPS_CLOSED
+      )
+
+      await runRegister(OidcProviders.APPLE)
+
+      expect(captureMock).toHaveBeenCalledWith('SeedlessLoginFailed', {
+        reason: 'SIGNUPS_CLOSED',
+        stage: 'register',
+        oidcProvider: OidcProviders.APPLE
+      })
+    })
+
+    it('still signs in an existing user without showing the alert', async () => {
+      apiRegisterMock.mockResolvedValueOnce(
+        SeedlessUserRegistrationResult.ALREADY_REGISTERED
+      )
+
+      await runRegister()
+
+      expect(showAlertMock).not.toHaveBeenCalled()
+      expect(requestOidcAuthMock).toHaveBeenCalledWith('tok')
+      expect(callbacks.onAccountVerified).toHaveBeenCalledTimes(1)
+    })
+
+    it('still registers a new user while the backend approves signups', async () => {
+      await runRegister()
+
+      expect(showAlertMock).not.toHaveBeenCalled()
+      expect(mockSetIsNewSeedlessUser).toHaveBeenCalledWith(true)
+      expect(callbacks.onRegisterMfaMethods).toHaveBeenCalledTimes(1)
     })
   })
 })

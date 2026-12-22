@@ -15,6 +15,7 @@ if (!Config.SEEDLESS_API_KEY) {
 export enum SeedlessUserRegistrationResult {
   ALREADY_REGISTERED = 'ALREADY_REGISTERED',
   APPROVED = 'APPROVED',
+  SIGNUPS_CLOSED = 'SIGNUPS_CLOSED',
   ERROR = 'ERROR'
 }
 
@@ -49,6 +50,10 @@ class CoreSeedlessAPIService implements CoreSeedlessApiInterface {
 
       if (body.message === 'USER_ALREADY_EXISTS') {
         return SeedlessUserRegistrationResult.ALREADY_REGISTERED
+      }
+
+      if (body.message === 'SIGNUPS_CLOSED') {
+        return SeedlessUserRegistrationResult.SIGNUPS_CLOSED
       }
       return SeedlessUserRegistrationResult.ERROR
     } catch (error) {
