@@ -17,6 +17,7 @@ export type BrowserContextType = {
   showRecentSearches: SharedValue<boolean>
   isFocused: SharedValue<boolean>
   isRenameFavoriteVisible: SharedValue<boolean>
+  shouldFocusOnReturn: React.RefObject<boolean>
   handleClearAndFocus: () => void
   handleUrlSubmit: (url?: string) => void
   onProgress: (event: WebViewProgressEvent) => void
@@ -36,6 +37,8 @@ function useBrowserContextValue(): BrowserContextType {
   const browserRefs = useRef<Record<string, RefObject<BrowserTabRef | null>>>(
     {}
   )
+
+  const shouldFocusOnReturn = useRef(false)
 
   const progress = useSharedValue(0)
   const isFocused = useSharedValue(false)
@@ -123,6 +126,7 @@ function useBrowserContextValue(): BrowserContextType {
     isFocused,
     isRenameFavoriteVisible,
     showRecentSearches,
+    shouldFocusOnReturn,
     handleClearAndFocus,
     handleUrlSubmit,
     onProgress,
