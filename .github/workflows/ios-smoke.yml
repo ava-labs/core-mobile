@@ -1,0 +1,23 @@
+name: iOS smoke
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ios-smoke.yml'
+
+permissions: {}
+
+jobs:
+  smoke:
+    runs-on:
+      group: core-mobile-ios-ci
+      labels: [self-hosted, macOS, ARM64]
+    timeout-minutes: 10
+    steps:
+      - name: Host info
+        run: |
+          sw_vers
+          uname -m
+          whoami
+          hostname
+          xcodebuild -version || echo "no Xcode in this image"
