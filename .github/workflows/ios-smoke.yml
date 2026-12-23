@@ -9,9 +9,7 @@ permissions: {}
 
 jobs:
   smoke:
-    runs-on:
-      group: core-mobile-ios-ci
-      labels: [self-hosted, macOS, ARM64]
+    runs-on: [self-hosted, macOS, ARM64, tartelet]
     timeout-minutes: 10
     steps:
       - name: Host info
