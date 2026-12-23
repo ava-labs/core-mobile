@@ -688,9 +688,8 @@ class Settings {
     await actions.waitFor(item)
 
     if (rightVal) {
-      const value = selectors.getById(`right_value__${rightVal}`)
-      await actions.scrollTo(value)
-      await actions.isVisible(value)
+      // The value can take a moment to update, so wait instead of scrolling past it
+      await actions.waitFor(selectors.getById(`right_value__${rightVal}`))
     }
   }
 
