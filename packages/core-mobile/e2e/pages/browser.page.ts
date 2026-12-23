@@ -2,6 +2,7 @@ import assert from 'assert'
 import { actions } from '../helpers/actions'
 import { selectors } from '../helpers/selectors'
 import browserLoc from '../locators/browser.loc'
+import commonElsLoc from '../locators/commonEls.loc'
 import txPage from './transactions.page'
 import commonElsPage from './commonEls.page'
 
@@ -30,18 +31,16 @@ class BrowserPage {
     return selectors.getById(browserLoc.closeTabBtn)
   }
 
+  get accountOneToggle() {
+    return selectors.getById(`account__${commonElsLoc.accountOne}`)
+  }
+
   get blackholeAmountInput() {
     return selectors.getByXpath(
       driver.isAndroid
         ? '//android.widget.EditText[1]'
         : browserLoc.blackholeAmountInput
     )
-  }
-
-  get blackholeSwapTitle() {
-    return driver.isAndroid
-      ? selectors.getBySomeText(browserLoc.blackholeSwapTitle)
-      : selectors.getById(browserLoc.blackholeSwapTitle)
   }
 
   get blackholeSwapButton() {
@@ -97,33 +96,70 @@ class BrowserPage {
   async goToUrl(url: string) {
     await actions.waitFor(this.searchBar, 30000)
     await actions.tap(this.searchBar)
-    await actions.type(this.searchBar, url)
-    await actions.tapEnterOnKeyboard('Go')
+    if (driver.isIOS) {
+      // The keyboard can stay off screen on iOS, so "Go" is not always tappable
+      await actions.type(this.searchBar, `${url}\n`)
+    } else {
+      await actions.type(this.searchBar, url)
+      await actions.tapEnterOnKeyboard()
+    }
     await actions.delay(4000)
   }
 
-  async swapBlackhole() {
-    await actions.pasteText(this.blackholeAmountInput, '0.001', 'selected')
-    await actions.swipe('up', 0.5, this.blackholeSwapTitle)
+  async approveConnection() {
+    await actions.tap(this.accountOneToggle)
+    await actions.tap(txPage.approveBtn)
+  }
+
+  async connectTestDapp() {
+    await actions.tap(selectors.getByText(browserLoc.testDappConnect))
+    await this.approveConnection()
+  }
+
+  async connectBlackhole() {
+    await actions.tap(selectors.getByText(browserLoc.blackholeConnect))
+    await actions.tap(selectors.getBySomeTextV2(browserLoc.walletName))
+    await this.approveConnection()
+  }
+
+  async verifyInjectedProvider() {
+    await actions.waitFor(selectors.getBySomeTextV2(browserLoc.walletName))
+  }
+
+  async verifyConnectedAddress(address: string) {
+    await actions.waitFor(selectors.getBySomeTextV2(address))
+  }
+
+  async typeBlackholeAmount(amount: string) {
+    await actions.click(this.blackholeAmountInput)
+    if (driver.isAndroid) {
+      // setValue fails on web number inputs in UiAutomator2
+      await driver.execute('mobile: type', { text: amount })
+      // Tapping outside the input closes the keyboard
+      await actions.tap(selectors.getByText(browserLoc.blackholeTokenAmount))
+    } else {
+      await this.blackholeAmountInput.addValue(amount)
+      await actions.tapEnterOnKeyboard('Done')
+    }
+  }
+
+  async openBlackholeSwapApproval(amount = '0.001') {
+    await this.typeBlackholeAmount(amount)
+    await actions.scrollTo(this.blackholeSwapButton)
     await actions.tap(this.blackholeSwapButton, txPage.approveTitle)
+    await actions.waitFor(txPage.approveTitle)
+  }
+
+  async swapBlackhole() {
+    await this.openBlackholeSwapApproval()
     await txPage.tapApprove()
-    await actions.delay(4000)
+    await actions.waitForNotVisible(txPage.approveTitle)
   }
 
   async verifyUrl(expected: string) {
     const uiUrl = await this.getDisplayedUrl()
     assert.equal(uiUrl, expected, `"${uiUrl}" !== "${expected}"`)
     console.log('URL text: ', uiUrl)
-  }
-
-  async verifyInjectedDapp() {
-    await actions.waitFor(this.myWebview, 30000)
-    if (driver.isIOS) {
-      // Web content (0x address, Connect button) is accessible via XCUITest
-      // but not via UiAutomator2 native accessibility tree on Android
-      await actions.waitFor(selectors.getBySomeText('0x'))
-      await actions.isNotVisible(selectors.getByText('Connect'))
-    }
   }
 
   async tapClose() {

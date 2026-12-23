@@ -10,6 +10,7 @@ import Animated, {
   Easing,
   FadeIn,
   FadeOut,
+  LayoutAnimationConfig,
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
@@ -273,17 +274,21 @@ export const GroupList = ({
                 {item.bottomAccessory}
               </TouchableOpacity>
 
-              {accordion !== undefined && expandedStates[index] && (
-                <Animated.View entering={FadeIn} exiting={FadeOut}>
-                  <Separator
-                    sx={{
-                      marginLeft: textMarginLeft,
-                      marginRight: separatorMarginRight
-                    }}
-                  />
-                  {accordion}
-                </Animated.View>
-              )}
+              {/* Rows that start expanded skip the fade-in: on Android it can be
+                  lost while the screen opens, leaving the content invisible. */}
+              <LayoutAnimationConfig skipEntering>
+                {accordion !== undefined && expandedStates[index] && (
+                  <Animated.View entering={FadeIn} exiting={FadeOut}>
+                    <Separator
+                      sx={{
+                        marginLeft: textMarginLeft,
+                        marginRight: separatorMarginRight
+                      }}
+                    />
+                    {accordion}
+                  </Animated.View>
+                )}
+              </LayoutAnimationConfig>
               {index < data.length - 1 && (
                 <Separator
                   sx={{

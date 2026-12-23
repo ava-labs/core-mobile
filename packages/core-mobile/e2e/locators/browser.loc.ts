@@ -6,8 +6,9 @@ export default {
   browserUrlText: 'browser_url_text',
   closeTabBtn: 'close_btn__0',
   myWebview: 'myWebview',
+  blackholeConnect: 'CONNECT',
   blackholeAmountInput: '//XCUIElementTypeTextField[1]',
-  blackholeSwapTitle: 'SWAP',
+  blackholeTokenAmount: 'Token Amount',
   blackholeSwapButton: 'SWAP AVAX FOR USDC',
   core: 'https://core.app/',
   injectedCore:
@@ -15,6 +16,10 @@ export default {
   aave: 'https://app.aave.com/',
   blackhole: 'https://blackhole.xyz/',
   blackholeSwap: 'https://blackhole.xyz/swap',
+  // MetaMask's test page: prints the detected wallet and the connected account
+  testDapp: 'https://metamask.github.io/test-dapp/#activeProviderName',
+  testDappConnect: 'CONNECT',
+  walletName: 'Core Mobile',
   // Browser UI controls
   tabsBtn: 'browser_tabs_btn',
   tabsAddBtn: 'browser_tabs_add_btn',
