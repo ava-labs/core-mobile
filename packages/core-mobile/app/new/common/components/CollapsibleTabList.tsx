@@ -243,7 +243,9 @@ export function CollapsibleTabList<T>({
       contentContainerStyle={baseContentContainerStyle}
       refreshControl={refreshControl}
       maintainVisibleContentPosition={maintainVisibleContentPosition}
-      ListHeaderComponent={renderHeader}
+      // An element, not the function: FlashList would treat each new function as a
+      // new component and remount the header, closing any menu open in it
+      ListHeaderComponent={<>{renderHeader?.()}</>}
       ItemSeparatorComponent={renderSeparator}
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled={nestedScrollEnabled}
