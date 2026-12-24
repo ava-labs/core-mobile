@@ -358,9 +358,37 @@ class PortfolioPage {
 
   async tapToken(token = 'Avalanche') {
     const normalizedToken = token.replace(/\s(P|X)-Chain$/, '')
-    await actions.tap(
-      selectors.getById(`${portfolio.portfolioTokenItem}${normalizedToken}`)
+    const row = selectors.getById(
+      `${portfolio.portfolioTokenItem}${normalizedToken}`
     )
+    // Swipe inside the token list, away from the screen edges and their system gestures
+    if (driver.isIOS) {
+      const listId = await this.portfolioTokenList.elementId
+      // Swipe to the end of the list, then back to the start. A swipe that
+      // moves nothing means that side is done
+      for (const direction of ['up', 'down']) {
+        let previous
+        let current = await this.tokenListPosition()
+        while (current !== previous && !(await row.isDisplayed())) {
+          await driver.execute('mobile: swipe', {
+            direction,
+            elementId: listId
+          })
+          previous = current
+          current = await this.tokenListPosition()
+        }
+      }
+    }
+    await actions.tap(row)
+  }
+
+  async tokenListPosition() {
+    const firstRow = driver.$(
+      `-ios predicate string:name BEGINSWITH "${portfolio.portfolioTokenItem}"`
+    )
+    const { y } = await firstRow.getLocation()
+    // y can differ by a pixel while the list is still, so round to tens
+    return `${await firstRow.getAttribute('name')} ${Math.round(y / 10)}`
   }
 
   async getFiatBalance() {
@@ -372,7 +400,8 @@ class PortfolioPage {
 
   async verifyOwnedTokenActionButtons(buttons: string[]) {
     for (const button of buttons) {
-      if (button) {
+      // Buy only shows for tokens the onramp provider offers in the current region
+      if (button && button !== 'Buy') {
         await actions.waitFor(selectors.getById(`action_button__${button}`))
       }
     }
@@ -395,6 +424,14 @@ class PortfolioPage {
 
   async tapFilterDropdown() {
     await actions.click(commonElsPage.filterDropdown)
+    try {
+      await actions.waitFor(
+        selectors.getBySomeText(commonEls.allNetworks),
+        5000
+      )
+    } catch (e) {
+      await actions.click(commonElsPage.filterDropdown)
+    }
   }
 
   async verifyNetworksAdded(networks: Network[]) {
@@ -427,6 +464,29 @@ class PortfolioPage {
   }
 
   async verifyAssetRow(index: number, isListView = true) {
+    if (!isListView && driver.isIOS) {
+      // iOS reads each grid card as one element, so its balances are only in its label:
+      // "<name>, <token balance>, <symbol>, <fiat balance>, <change>"
+      await selectors
+        .getById('list_fiat_balance__0')
+        .waitForExist({ timeout: 20000, reverse: true })
+      const card = $(
+        `-ios class chain:**/XCUIElementTypeOther[\`label MATCHES ".+, .+, .+, .+"\`][${
+          index + 1
+        }]`
+      )
+      await actions.waitFor(card)
+      const label = await card.getAttribute('label')
+      // Tiny token balances split into extra parts, so find the fiat balance
+      // by its format: a currency symbol with no sign, unlike the price change
+      const [, tokenBalance = '', ...rest] = label.split(', ')
+      assert.ok(
+        /\d/.test(tokenBalance) &&
+          rest.some(part => /^\p{Sc}[\d.,]+$/u.test(part)),
+        `Grid card ${index} is missing a balance: "${label}"`
+      )
+      return
+    }
     const prefix = isListView ? 'list' : 'grid'
     await actions.waitFor(selectors.getById(`${prefix}_fiat_balance__${index}`))
     await actions.waitFor(
@@ -730,8 +790,8 @@ class PortfolioPage {
     const start = performance.now()
     await actions.waitFor(this.portfolioBalanceHeader)
     await actions.isNotVisible(commonElsPage.inProgress)
-    await actions.isVisible(this.portfolioTokenList)
-    await actions.isVisible(
+    await actions.waitForDisplayed(this.portfolioTokenList)
+    await actions.waitFor(
       selectors.getById(`${portfolio.portfolioTokenItem}${token}`)
     )
     return start

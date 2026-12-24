@@ -9,4 +9,5 @@
 #import <RNFBAppCheckModule.h>
 #import <Firebase.h>
 #import <RNBootSplash.h>
+#import <RNCConfig.h>
 #import <ReactAppDependencyProvider/RCTAppDependencyProvider.h>
