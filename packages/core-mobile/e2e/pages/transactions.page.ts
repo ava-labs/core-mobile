@@ -216,20 +216,36 @@ class TransactionsPage {
     // fully on screen and tap it once instead of waiting for a selected state
     const networkBtn = selectors.getById(`network_selector__${network}`)
     const { width } = await driver.getWindowSize()
-    // Scroll forward first, then back, since the chip may be on either side
-    for (let i = 0; i < 14; i++) {
-      if (await expectedNetwork.isExisting()) return
-      if (await networkBtn.isExisting()) {
-        const { x } = await networkBtn.getLocation()
-        const size = await networkBtn.getSize()
-        if (x >= 0 && x + size.width <= width) break
+    // Swipe to the end of the list, then back to the start. A swipe that moves
+    // nothing means that side is done. Longer swipes can skip a chip
+    for (const swipe of [-120, 120]) {
+      let previous
+      let current = await this.networkListPosition()
+      while (current !== previous) {
+        if (await expectedNetwork.isExisting()) return
+        if (await networkBtn.isExisting()) {
+          const { x } = await networkBtn.getLocation()
+          const size = await networkBtn.getSize()
+          if (x >= 0 && x + size.width <= width) {
+            await actions.tap(networkBtn)
+            return
+          }
+        }
+        await actions.dragAndDrop(this.networkSelectorScroll, [swipe, 0])
+        previous = current
+        current = await this.networkListPosition()
       }
-      await actions.dragAndDrop(this.networkSelectorScroll, [
-        i < 5 ? -250 : 250,
-        0
-      ])
     }
-    await actions.tap(networkBtn)
+    throw new Error(`${network} is not in the network list`)
+  }
+
+  async networkListPosition() {
+    const firstChip = selectors.getBySomeId('network_selector__')
+    const id = await firstChip.getAttribute(
+      driver.isIOS ? 'name' : 'resource-id'
+    )
+    const { x } = await firstChip.getLocation()
+    return `${id} ${Math.round(x)}`
   }
 
   async selectToken(tokenName: string, network?: string) {
