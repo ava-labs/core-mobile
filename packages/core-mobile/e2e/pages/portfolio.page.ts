@@ -364,14 +364,31 @@ class PortfolioPage {
     // Swipe inside the token list, away from the screen edges and their system gestures
     if (driver.isIOS) {
       const listId = await this.portfolioTokenList.elementId
-      for (let i = 0; i < 5 && !(await row.isDisplayed()); i++) {
-        await driver.execute('mobile: swipe', {
-          direction: 'up',
-          elementId: listId
-        })
+      // Swipe to the end of the list, then back to the start. A swipe that
+      // moves nothing means that side is done
+      for (const direction of ['up', 'down']) {
+        let previous
+        let current = await this.tokenListPosition()
+        while (current !== previous && !(await row.isDisplayed())) {
+          await driver.execute('mobile: swipe', {
+            direction,
+            elementId: listId
+          })
+          previous = current
+          current = await this.tokenListPosition()
+        }
       }
     }
     await actions.tap(row)
+  }
+
+  async tokenListPosition() {
+    const firstRow = driver.$(
+      `-ios predicate string:name BEGINSWITH "${portfolio.portfolioTokenItem}"`
+    )
+    const { y } = await firstRow.getLocation()
+    // y can differ by a pixel while the list is still, so round to tens
+    return `${await firstRow.getAttribute('name')} ${Math.round(y / 10)}`
   }
 
   async getFiatBalance() {

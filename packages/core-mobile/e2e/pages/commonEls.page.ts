@@ -302,10 +302,15 @@ class CommonElsPage {
     // A list left scrolled down hides the Filter button behind the collapsed
     // header. Swiping the app starts mid-screen, away from the system edge
     // gestures, and scrolls whichever tab is showing
-    if (driver.isIOS && !(await filterDropdown.isDisplayed())) {
-      for (let i = 0; i < 5 && !(await filterDropdown.isDisplayed()); i++) {
-        await driver.execute('mobile: swipe', { direction: 'down' })
-      }
+    if (driver.isIOS) {
+      await driver.waitUntil(
+        async () => {
+          if (await filterDropdown.isDisplayed()) return true
+          await driver.execute('mobile: swipe', { direction: 'down' })
+          return false
+        },
+        { timeout: 60000, timeoutMsg: 'The Filter button did not show up' }
+      )
     }
     await actions.click(filterDropdown)
     await actions.delay(2000)
