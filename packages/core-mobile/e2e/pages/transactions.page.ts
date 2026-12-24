@@ -245,7 +245,10 @@ class TransactionsPage {
       driver.isIOS ? 'name' : 'resource-id'
     )
     const { x } = await firstChip.getLocation()
-    return `${id} ${Math.round(x)}`
+    // Android only reports the visible part of a chip, so x can stay the same
+    // while it scrolls out and only the width changes
+    const { width } = await firstChip.getSize()
+    return `${id} ${Math.round(x)} ${Math.round(width)}`
   }
 
   async selectToken(tokenName: string, network?: string) {
