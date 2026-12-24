@@ -210,19 +210,45 @@ class TransactionsPage {
     const expectedNetwork = selectors.getById(
       `selected_network_selector__${network}`
     )
-    if (!(await actions.getVisible(expectedNetwork))) {
-      const networkBtn = selectors.getById(`network_selector__${network}`)
+    await actions.waitFor(this.networkSelectorScroll)
 
-      while (!(await actions.getVisible(expectedNetwork))) {
-        await actions.dragAndDrop(this.networkSelectorScroll, [-500, 0])
-        try {
-          await actions.longPress(networkBtn)
-          await actions.waitFor(expectedNetwork)
-        } catch (e) {
-          console.log('Network not found')
+    // Only some selectors expose a "selected" test ID, so scroll the chip
+    // fully on screen and tap it once instead of waiting for a selected state
+    const networkBtn = selectors.getById(`network_selector__${network}`)
+    const { width } = await driver.getWindowSize()
+    // Swipe to the end of the list, then back to the start. A swipe that moves
+    // nothing means that side is done. Longer swipes can skip a chip
+    for (const swipe of [-120, 120]) {
+      let previous
+      let current = await this.networkListPosition()
+      while (current !== previous) {
+        if (await expectedNetwork.isExisting()) return
+        if (await networkBtn.isExisting()) {
+          const { x } = await networkBtn.getLocation()
+          const size = await networkBtn.getSize()
+          if (x >= 0 && x + size.width <= width) {
+            await actions.tap(networkBtn)
+            return
+          }
         }
+        await actions.dragAndDrop(this.networkSelectorScroll, [swipe, 0])
+        previous = current
+        current = await this.networkListPosition()
       }
     }
+    throw new Error(`${network} is not in the network list`)
+  }
+
+  async networkListPosition() {
+    const firstChip = selectors.getBySomeId('network_selector__')
+    const id = await firstChip.getAttribute(
+      driver.isIOS ? 'name' : 'resource-id'
+    )
+    const { x } = await firstChip.getLocation()
+    // Android only reports the visible part of a chip, so x can stay the same
+    // while it scrolls out and only the width changes
+    const { width } = await firstChip.getSize()
+    return `${id} ${Math.round(x)} ${Math.round(width)}`
   }
 
   async selectToken(tokenName: string, network?: string) {
@@ -283,14 +309,12 @@ class TransactionsPage {
       console.log(`sending ${token} ${amount}....`)
     }
     await this.enterAmount(amount)
-    const isInsufficientBalance = await this.checkInsufficientBalance()
-    if (isInsufficientBalance) {
+    if (await this.checkInsufficientBalance()) {
       await commonElsPage.dismissBottomSheet()
-      return performance.now()
-    } else {
-      await this.tapNext()
-      await this.tapApprove()
+      throw new Error(`Insufficient balance to send ${amount} ${token ?? ''}`)
     }
+    await this.tapNext()
+    await this.tapApprove()
     return performance.now()
   }
 
@@ -319,11 +343,44 @@ class TransactionsPage {
   }
 
   async tapConfirmStake() {
-    await actions.tap(selectors.getById(txLoc.confirmStake))
+    const confirmBtn = selectors.getById(txLoc.confirmStake)
+    if (await actions.isElementVisible(confirmBtn, 5000)) {
+      await actions.tap(confirmBtn)
+      return
+    }
+    // Stake v2 replaced the button with a "Slide to stake" control
+    // The slider's container carries the label and the disabled state
+    const slider = $(`~${txLoc.slideToStake}`)
+    await actions.waitFor(slider, 20000)
+    await slider.waitForEnabled({ timeout: 20000 })
+    const { y } = await slider.getLocation()
+    const { height } = await slider.getSize()
+    const { width } = await driver.getWindowSize()
+    const sliderY = Math.round(y + height / 2)
+    await driver
+      .action('pointer', { parameters: { pointerType: 'touch' } })
+      .move({ x: Math.round(width * 0.12), y: sliderY })
+      .down()
+      .pause(200)
+      .move({ duration: 800, x: Math.round(width * 0.95), y: sliderY })
+      .up()
+      .perform()
+    // The success screen only stays up for 2 seconds, so poll for either message
+    const fastStakeSuccess = selectors.getBySomeTextV2(txLoc.fastStakeSuccess)
+    const delegateSuccess = selectors.getBySomeTextV2(txLoc.delegateSuccess)
+    await driver.waitUntil(
+      async () =>
+        (await fastStakeSuccess.isExisting()) ||
+        (await delegateSuccess.isExisting()),
+      { timeout: 40000, interval: 250, timeoutMsg: 'Stake did not succeed' }
+    )
   }
 
   async stake(amount = '1', duration = '1 Day') {
-    await this.tapAddCard(this.transactionOnboardingNext)
+    // Stake v2 asks for a staking method before the amount
+    const fastStake = selectors.getByText(txLoc.fastStake)
+    await this.tapAddCard(fastStake)
+    await actions.tap(fastStake)
     await this.dismissTransactionOnboarding()
     await this.enterAmount(amount)
     await this.tapNext()
@@ -451,8 +508,17 @@ class TransactionsPage {
     await this.tapApprove()
   }
 
+  async ensurePayToken(token = txLoc.avaxToken, network = txLoc.cChain) {
+    // The swap form no longer always preselects AVAX as the pay token
+    if ((await actions.getText(this.youPay)) !== token) {
+      await this.tapYouPay()
+      await this.selectToken(token, network)
+    }
+  }
+
   async quickSwap(amount = '0.000001') {
     await this.dismissTransactionOnboarding()
+    await this.ensurePayToken()
     await this.enterAmount(amount, this.swapAmountInput)
     await this.tapNext(this.approveBtn)
     await actions.waitFor(this.approveTitle, 40000)
@@ -586,6 +652,25 @@ class TransactionsPage {
     await actions.tap(this.maxBtn)
   }
 
+  async dismissSwapKeypad() {
+    // The "Swap" title now lives in the header, outside the scroll view, so
+    // tap the empty card area left of the "25%" button to blur the input
+    const pct = selectors.getByText('25%')
+    await actions.waitFor(pct)
+    const { x, y } = await pct.getLocation()
+    const { height } = await pct.getSize()
+    await driver
+      .action('pointer', { parameters: { pointerType: 'touch' } })
+      .move({
+        x: Math.max(Math.round(x - 60), 5),
+        y: Math.round(y + height / 2)
+      })
+      .down()
+      .up()
+      .perform()
+    await actions.delay(1000)
+  }
+
   async setSlippageTo2Percent() {
     await actions.tap(this.slippageRow)
     await actions.tap(selectors.getByText(txLoc.slippage2Percent))
@@ -594,9 +679,10 @@ class TransactionsPage {
 
   async quickSwapNoApprove(amount = '0.01') {
     await this.dismissTransactionOnboarding()
+    await this.ensurePayToken()
     // Enter amount first so a quote is fetched and the Slippage row becomes visible
     await this.enterAmount(amount, this.swapAmountInput)
-    await actions.tap(this.swapText)
+    await this.dismissSwapKeypad()
     // Set slippage to 2% (waits up to 20 s for the Slippage row to appear)
     await this.setSlippageTo2Percent()
     // Tap Next — in QuickSwaps mode this executes the swap directly
