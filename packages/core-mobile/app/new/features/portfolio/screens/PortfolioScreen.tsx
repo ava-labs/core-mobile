@@ -17,7 +17,7 @@ import { HiddenBalanceText } from 'common/components/HiddenBalanceText'
 import { useEffectiveHeaderHeight } from 'common/hooks/useEffectiveHeaderHeight'
 import { useFadingHeaderNavigation } from 'common/hooks/useFadingHeaderNavigation'
 import { useSearchableTokenList } from 'common/hooks/useSearchableTokenList'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router'
 import { formatBalanceDisplay } from 'features/wallets/utils/formatBalanceDisplay'
 import { useBuy } from 'features/meld/hooks/useBuy'
 import { useWithdraw } from 'features/meld/hooks/useWithdraw'
@@ -128,7 +128,19 @@ const PortfolioHomeScreen = (): JSX.Element => {
   const [segmentedControlLayout, setSegmentedControlLayout] = useState<
     LayoutRectangle | undefined
   >()
-  const { filteredTokenList } = useSearchableTokenList({})
+  const { filteredTokenList, isLoading: isLoadingTokens } =
+    useSearchableTokenList({})
+  const hasTokens = filteredTokenList.length > 0
+  const isFocused = useIsFocused()
+  // Mounting the action buttons while Portfolio sits behind the Settings sheet
+  // leaves the header half laid out on iOS, so only add or remove them while
+  // Portfolio is focused, and keep them while the balances reload.
+  const [showActionButtons, setShowActionButtons] = useState(hasTokens)
+  useEffect(() => {
+    if (isFocused && (hasTokens || !isLoadingTokens)) {
+      setShowActionButtons(hasTokens)
+    }
+  }, [isFocused, hasTokens, isLoadingTokens])
   const selectedSegmentIndex = useSharedValue(0)
   const activeAccount = useFocusedSelector(selectActiveAccount)
   const isDeveloperMode = useFocusedSelector(selectIsDeveloperMode)
@@ -370,7 +382,7 @@ const PortfolioHomeScreen = (): JSX.Element => {
             reserves no space) when none. */}
         <StuckFundsBanner sx={{ marginHorizontal: 16, marginTop: 21 }} />
 
-        {filteredTokenList.length > 0 && (
+        {showActionButtons && (
           <ActionButtons
             buttons={actionButtons}
             contentContainerStyle={{
@@ -402,7 +414,7 @@ const PortfolioHomeScreen = (): JSX.Element => {
     isPrivacyModeEnabled,
     isDeveloperMode,
     renderMaskView,
-    filteredTokenList.length,
+    showActionButtons,
     actionButtons
   ])
 
