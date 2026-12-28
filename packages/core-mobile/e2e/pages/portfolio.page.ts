@@ -138,6 +138,14 @@ class PortfolioPage {
     return selectors.getById(portfolio.portfolioTokenList)
   }
 
+  get firstTokenRow() {
+    return driver.isIOS
+      ? driver.$(
+          `-ios predicate string:name BEGINSWITH "${portfolio.portfolioTokenItem}"`
+        )
+      : selectors.getBySomeId(portfolio.portfolioTokenItem)
+  }
+
   get testnetModeIsOn() {
     return selectors.getById(portfolio.testnetModeIsOn)
   }
@@ -383,9 +391,7 @@ class PortfolioPage {
   }
 
   async tokenListPosition() {
-    const firstRow = driver.$(
-      `-ios predicate string:name BEGINSWITH "${portfolio.portfolioTokenItem}"`
-    )
+    const firstRow = this.firstTokenRow
     const { y } = await firstRow.getLocation()
     // y can differ by a pixel while the list is still, so round to tens
     return `${await firstRow.getAttribute('name')} ${Math.round(y / 10)}`
@@ -786,14 +792,12 @@ class PortfolioPage {
     await actions.isNotVisible(this.loadingPortfolioBalanceHeader)
   }
 
-  async verifyAssetsList(token = 'Avalanche') {
+  async verifyAssetsList() {
     const start = performance.now()
     await actions.waitFor(this.portfolioBalanceHeader)
     await actions.isNotVisible(commonElsPage.inProgress)
     await actions.waitForDisplayed(this.portfolioTokenList)
-    await actions.waitFor(
-      selectors.getById(`${portfolio.portfolioTokenItem}${token}`)
-    )
+    await actions.waitForDisplayed(this.firstTokenRow)
     return start
   }
 }
