@@ -11,6 +11,18 @@ const initialState: SecurityState = {
   }
 }
 
+export const getRemainingCountdown = (
+  { countdown, uptime: lastUptime }: LoginAttempt,
+  uptime: number
+): number => {
+  // Missing when the lockout started before the app was updated
+  if (lastUptime === undefined) return countdown
+
+  // Uptime restarts from 0 when the device reboots
+  const elapsed = uptime >= lastUptime ? uptime - lastUptime : uptime
+  return Math.max(0, countdown - elapsed)
+}
+
 export const securitySlice = createSlice({
   name: reducerName,
   initialState,
@@ -24,13 +36,11 @@ export const securitySlice = createSlice({
         countdown: 0
       }
     },
-    decreaseCountdown: state => {
+    updateCountdown: (state, action: PayloadAction<number>) => {
       state.loginAttempt = {
         count: state.loginAttempt.count,
-        countdown:
-          state.loginAttempt.countdown <= 0
-            ? 0
-            : state.loginAttempt.countdown - 1
+        countdown: getRemainingCountdown(state.loginAttempt, action.payload),
+        uptime: action.payload
       }
     }
   }
@@ -41,7 +51,7 @@ export const selectLoginAttempt = (state: RootState): LoginAttempt =>
   state.security.loginAttempt
 
 // actions
-export const { setLoginAttempt, resetLoginAttempt, decreaseCountdown } =
+export const { setLoginAttempt, resetLoginAttempt, updateCountdown } =
   securitySlice.actions
 
 export const securityReducer = securitySlice.reducer
