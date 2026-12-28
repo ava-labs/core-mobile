@@ -1,6 +1,7 @@
 import { Logos, View, useTheme } from '@avalabs/k2-alpine'
 import React, { useEffect } from 'react'
-import { selectIsIdled, selectIsLocked } from 'store/app/slice'
+import { WalletState } from 'store/app/types'
+import { selectIsIdled, selectWalletState } from 'store/app/slice'
 import { useSelector } from 'react-redux'
 import { useBgDetect } from 'common/hooks/useBgDetect'
 import { FullWindowOverlay } from 'react-native-screens'
@@ -8,7 +9,8 @@ import { Keyboard } from 'react-native'
 
 export const PrivacyScreen = (): JSX.Element | null => {
   const isIdled = useSelector(selectIsIdled)
-  const isLocked = useSelector(selectIsLocked)
+  const isPinScreenShown =
+    useSelector(selectWalletState) === WalletState.INACTIVE
   const { inBackground } = useBgDetect()
   const isVisible = isIdled || inBackground
   const {
@@ -16,12 +18,12 @@ export const PrivacyScreen = (): JSX.Element | null => {
   } = useTheme()
 
   useEffect(() => {
-    // iOS draws the keyboard above this screen. When the app is locked, the
-    // keyboard belongs to the PIN screen
-    if (isVisible && !isLocked) {
+    // iOS draws the keyboard above this screen. The PIN screen needs its
+    // keyboard, so leave it open there
+    if (isVisible && !isPinScreenShown) {
       Keyboard.dismiss()
     }
-  }, [isVisible, isLocked])
+  }, [isVisible, isPinScreenShown])
 
   if (isVisible) {
     return (
