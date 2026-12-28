@@ -437,6 +437,9 @@ class PortfolioPage {
       )
     } catch (e) {
       await actions.click(commonElsPage.filterDropdown)
+      await actions.waitForDisplayed(
+        selectors.getBySomeText(commonEls.allNetworks)
+      )
     }
   }
 
