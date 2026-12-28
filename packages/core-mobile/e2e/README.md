@@ -137,7 +137,8 @@ runs don't drain the wallet.
 | USDC | swaps USDC→AVAX (`0.1`) and USDC→USDT (`0.1`) | keep ≥ 1 USDC |
 
 The Earn specs (`transactions/earn/`) deposit, borrow, repay and withdraw AVAX
-on both the **Aave** and **Benqi** pools — both pools run on every execution.
+on the **Aave** and **Benqi** pools. A pool that is full (it takes no new
+deposits) is skipped; borrow needs Aave.
 
 ### Ethereum (mainnet)
 

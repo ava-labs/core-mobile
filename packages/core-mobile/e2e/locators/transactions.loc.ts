@@ -106,7 +106,7 @@ export default {
   duration: 'Duration',
   confirmStake: 'confirm_stake',
   slideToStake: 'Slide to stake',
-  fastStake: 'Fast stake',
+  fastStake: 'Recommended for most users',
   fastStakeSuccess: 'successfully added',
   delegateSuccess: 'now delegating',
   reviewStakeTitle: `That's it!\nReview your stake`,

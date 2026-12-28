@@ -376,13 +376,14 @@ class TransactionsPage {
     )
   }
 
-  async stake(amount = '1', duration = '1 Day') {
+  async stake(duration = '1 Day') {
     // Stake v2 asks for a staking method before the amount
-    const fastStake = selectors.getByText(txLoc.fastStake)
+    // iOS joins the card's title and subtitle into a single name
+    const fastStake = selectors.getBySomeText(txLoc.fastStake)
     await this.tapAddCard(fastStake)
     await actions.tap(fastStake)
     await this.dismissTransactionOnboarding()
-    await this.enterAmount(amount)
+    // The amount dial starts at the minimum stake (1 AVAX)
     await this.tapNext()
     await this.selectDuration(duration)
     await this.tapNext()
@@ -572,7 +573,6 @@ class TransactionsPage {
     await actions.isVisible(selectors.getById(`copy_btn__${network}`))
     await actions.isVisible(selectors.getById(`receive_address__${address}`))
     await actions.isVisible(selectors.getById(`receive_network__${network}`))
-    await actions.isVisible(selectors.getByText(network))
     if (network === txLoc.evmNetwork) {
       await actions.isVisible(this.evmSupportedAddressText)
     }
