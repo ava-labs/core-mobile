@@ -17,7 +17,7 @@ import { HiddenBalanceText } from 'common/components/HiddenBalanceText'
 import { useEffectiveHeaderHeight } from 'common/hooks/useEffectiveHeaderHeight'
 import { useFadingHeaderNavigation } from 'common/hooks/useFadingHeaderNavigation'
 import { useSearchableTokenList } from 'common/hooks/useSearchableTokenList'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router'
 import { formatBalanceDisplay } from 'features/wallets/utils/formatBalanceDisplay'
 import { useBuy } from 'features/meld/hooks/useBuy'
 import { useWithdraw } from 'features/meld/hooks/useWithdraw'
@@ -131,14 +131,16 @@ const PortfolioHomeScreen = (): JSX.Element => {
   const { filteredTokenList, isLoading: isLoadingTokens } =
     useSearchableTokenList({})
   const hasTokens = filteredTokenList.length > 0
-  // Enabling or disabling a network reloads the balances from an empty list.
-  // Keep the action buttons mounted meanwhile: remounting them while Portfolio
-  // sits behind the Settings sheet leaves the header half laid out on iOS.
-  const [hadTokens, setHadTokens] = useState(hasTokens)
+  const isFocused = useIsFocused()
+  // Mounting the action buttons while Portfolio sits behind the Settings sheet
+  // leaves the header half laid out on iOS, so only add or remove them while
+  // Portfolio is focused, and keep them while the balances reload.
+  const [showActionButtons, setShowActionButtons] = useState(hasTokens)
   useEffect(() => {
-    if (hasTokens || !isLoadingTokens) setHadTokens(hasTokens)
-  }, [hasTokens, isLoadingTokens])
-  const showActionButtons = hasTokens || (isLoadingTokens && hadTokens)
+    if (isFocused && (hasTokens || !isLoadingTokens)) {
+      setShowActionButtons(hasTokens)
+    }
+  }, [isFocused, hasTokens, isLoadingTokens])
   const selectedSegmentIndex = useSharedValue(0)
   const activeAccount = useFocusedSelector(selectActiveAccount)
   const isDeveloperMode = useFocusedSelector(selectIsDeveloperMode)
