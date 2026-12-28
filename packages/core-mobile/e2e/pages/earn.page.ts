@@ -93,6 +93,10 @@ class EarnPage {
     return selectors.getById(`protocol__${poolName}`)
   }
 
+  poolFull(poolName: string) {
+    return selectors.getById(`protocol__${poolName}__full`)
+  }
+
   withdrawBtn(pool: string, token: string) {
     return selectors.getById(`withdraw_btn__${pool}__${token}`)
   }
@@ -144,13 +148,24 @@ class EarnPage {
     await txPage.verifySuccessToast()
   }
 
-  async deposit(pool: string, token = 'AVAX', amount = '0.0001') {
-    console.log(`Depositing ${amount} ${token} to ${pool ?? 'random pool'}...`)
+  async goSelectPool(token: string) {
     await bottomTabsPage.tapEarnTab()
     await actions.delay(1000)
     await txPage.tapAddCard()
     await txPage.dismissTransactionOnboarding()
     await this.selectDepositAsset(token)
+  }
+
+  // Leaves the pool list open
+  async isPoolFull(pool: string, token = 'AVAX') {
+    await this.goSelectPool(token)
+    await actions.waitFor(this.pool(pool))
+    return actions.isElementVisible(this.poolFull(pool))
+  }
+
+  async deposit(pool: string, token = 'AVAX', amount = '0.0001') {
+    console.log(`Depositing ${amount} ${token} to ${pool ?? 'random pool'}...`)
+    await this.goSelectPool(token)
     await this.selectPool(pool)
     await this.enterAmount(amount)
     await actions.tap(this.depositFormTitle)
