@@ -8,7 +8,14 @@ import {
 } from '@avalabs/k2-alpine'
 import { colors } from '@avalabs/k2-alpine/src/theme/tokens/colors'
 import { useBottomTabBarHeight } from 'common/hooks/useBottomTabBarHeight'
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
+import {
+  NativeStackNavigationProp,
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation,
+  useRouter
+} from 'expo-router'
+import { ParamListBase } from 'expo-router/react-navigation'
 import { useBrowserContext } from 'features/browser/BrowserContext'
 import { BrowserControls } from 'features/browser/components/BrowserControls'
 import { BrowserSnapshot } from 'features/browser/components/BrowserSnapshot'
@@ -37,13 +44,25 @@ import {
 const Browser = (): React.ReactNode => {
   const { theme } = useTheme()
   const tabBarHeight = useBottomTabBarHeight()
-  const { browserRefs } = useBrowserContext()
+  const { browserRefs, inputRef, shouldFocusOnReturn } = useBrowserContext()
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>()
   const dispatch = useDispatch()
   const router = useRouter()
   const { deeplinkUrl } = useLocalSearchParams<{ deeplinkUrl?: string }>()
   const activeTab = useSelector(selectActiveTab)
   const allTabs = useSelector(selectAllTabs)
   const showEmptyTab = useSelector(selectIsTabEmpty)
+
+  // iOS rejects focus while the tabs screen still covers this one, and React
+  // Native then ignores later focus calls, so wait for the transition to end.
+  useEffect(() => {
+    return navigation.addListener('transitionEnd', ({ data }) => {
+      if (data.closing || !shouldFocusOnReturn.current) return
+
+      shouldFocusOnReturn.current = false
+      inputRef?.current?.focus()
+    })
+  }, [navigation, inputRef, shouldFocusOnReturn])
 
   const tabs = useMemo(() => {
     if (!activeTab) return allTabs.slice(0, 5)
