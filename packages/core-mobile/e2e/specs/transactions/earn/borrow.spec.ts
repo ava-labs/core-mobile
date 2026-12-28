@@ -1,10 +1,16 @@
-import warmup from '../../../helpers/warmup'
+import warmup, { restartAndUnlock } from '../../../helpers/warmup'
 import earnPage from '../../../pages/earn.page'
 import commonPage from '../../../pages/commonEls.page'
 
 describe('Earn', () => {
-  before(async () => {
+  before(async function () {
     await warmup()
+    const isFull = await earnPage.isPoolFull('aave')
+    await restartAndUnlock()
+    if (isFull) {
+      console.log('Skipping: the aave AVAX pool is full')
+      this.skip()
+    }
   })
 
   it('should borrow AVAX', async () => {

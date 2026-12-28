@@ -17,7 +17,12 @@ describe('Settings', () => {
   it('Import wallet - Private key wallet is imported', async () => {
     await common.goMyWallets()
     await settings.importWalletViaPK(process.env.E2E_PK as string)
-    await settings.tapWalletByName('Imported')
+    // Private key wallets are labelled "Imported" but keep their "Wallet N" name in test IDs
+    await settings.tapWalletByName(
+      settingsLoc.imported,
+      'Account 1',
+      'Wallet 2'
+    )
     await settings.verifyAccountDetail('Wallet 2', 'Account 1', true, true)
   })
 
