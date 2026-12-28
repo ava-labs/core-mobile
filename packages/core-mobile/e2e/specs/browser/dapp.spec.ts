@@ -19,6 +19,13 @@ describe('Browser - dApp', () => {
     await browserPage.verifyConnectedAddress(address)
   })
 
+  it('Should connect to Core Web', async () => {
+    await bottomTabsPage.tapBrowserTab()
+    await browserPage.goToUrl(browserLoc.coreConnect)
+    await browserPage.connectCoreWeb()
+    await browserPage.verifyCoreWebConnected()
+  })
+
   it('Should swap on dapp', async () => {
     await bottomTabsPage.tapBrowserTab()
     await browserPage.goToUrl(browserLoc.blackholeSwap)

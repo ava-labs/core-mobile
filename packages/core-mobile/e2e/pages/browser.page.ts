@@ -116,6 +116,13 @@ class BrowserPage {
     await this.approveConnection()
   }
 
+  async connectCoreWeb() {
+    await actions.tap(selectors.getBySomeTextV2(browserLoc.coreOtherWallets))
+    await actions.tap(selectors.getBySomeTextV2(browserLoc.walletName))
+    await actions.tap(selectors.getBySomeTextV2(browserLoc.coreAgreeTerms))
+    await this.approveConnection()
+  }
+
   async connectBlackhole() {
     await actions.tap(selectors.getByText(browserLoc.blackholeConnect))
     await actions.tap(selectors.getBySomeTextV2(browserLoc.walletName))
@@ -124,6 +131,11 @@ class BrowserPage {
 
   async verifyInjectedProvider() {
     await actions.waitFor(selectors.getBySomeTextV2(browserLoc.walletName))
+  }
+
+  async verifyCoreWebConnected() {
+    await actions.waitFor(driver.$(`~${browserLoc.coreDisconnect}`))
+    await actions.waitFor(selectors.getBySomeTextV2(commonElsLoc.accountOne))
   }
 
   async verifyConnectedAddress(address: string) {
@@ -153,7 +165,8 @@ class BrowserPage {
   async swapBlackhole() {
     await this.openBlackholeSwapApproval()
     await txPage.tapApprove()
-    await actions.waitForNotVisible(txPage.approveTitle)
+    // The approval sheet also closes when the transaction fails
+    await actions.waitFor(txPage.transactionsuccess, 60000)
   }
 
   async verifyUrl(expected: string) {
