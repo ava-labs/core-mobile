@@ -415,19 +415,20 @@ class CommonElsPage {
 
   async dismissBottomSheet(element = this.bottomSheet) {
     await actions.delay(1000)
-    let backBtn =
-      (await actions.getVisible(element)) &&
-      (await actions.getVisible(this.backButton))
-
-    let attempts = 0
-    while (backBtn && attempts++ < 5) {
-      await actions.tap(this.backButton)
-      await actions.delay(500)
-      backBtn =
-        (await actions.getVisible(element)) &&
-        (await actions.getVisible(this.backButton))
-      console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
-    }
+    // Nested screens each have a Back button, so go back until there is none
+    await driver.waitUntil(
+      async () => {
+        const backBtn =
+          (await actions.getVisible(element)) &&
+          (await actions.getVisible(this.backButton))
+        console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
+        if (!backBtn) return true
+        await actions.tap(this.backButton)
+        await actions.delay(500)
+        return false
+      },
+      { timeout: 60000, timeoutMsg: 'The Back button did not go away' }
+    )
 
     await actions.waitFor(element, 30000)
     if (driver.isAndroid) {
