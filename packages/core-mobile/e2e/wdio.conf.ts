@@ -149,7 +149,7 @@ const allCaps = [
       : {}),
     'appium:shouldUseSingletonTestManager': false,
     'appium:showXcodeLog': true,
-    'appium:settings[snapshotMaxDepth]': 62,
+    'appium:settings[snapshotMaxDepth]': 60,
     'appium:isHeadless': false
   }
 ]

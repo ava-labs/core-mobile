@@ -52,6 +52,10 @@ class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
 
     loadRocketSimConnect()
 
+    if let mnemonic = RNCConfig.env(for: "E2E_MNEMONIC"), !mnemonic.isEmpty {
+      UIView.exposeDeepViewsForE2E()
+    }
+
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -101,6 +105,46 @@ class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
       print("Failed to load linker framework: \(error)")
     }
     #endif
+  }
+}
+
+// XCUITest stops reading the accessibility tree at depth 62, and screens inside the
+// navigation stacks, tab bar and pager nest deeper than that. In E2E builds the React
+// Native root view also lists the views at depth 50 as its accessibility children, which
+// brings their subtrees back within reach. Sheets are presented outside this root, so
+// they keep their usual behavior. Not for production: accessibilityElements also drives VoiceOver.
+extension UIView {
+  private static let e2eShortcutDepth = 50
+
+  static func exposeDeepViewsForE2E() {
+    guard let rootClass = NSClassFromString("RCTRootComponentView") else { return }
+    let accessibilityElements: @convention(block) (UIView) -> [Any]? = { root in
+      root.e2eShortcutViews() + root.subviews
+    }
+    class_replaceMethod(
+      rootClass,
+      NSSelectorFromString("accessibilityElements"),
+      imp_implementationWithBlock(accessibilityElements),
+      "@@:"
+    )
+  }
+
+  private func e2eShortcutViews() -> [UIView] {
+    var depth = 0
+    var ancestor = superview
+    while let current = ancestor {
+      depth += 1
+      ancestor = current.superview
+    }
+
+    var level = [self]
+    while depth < Self.e2eShortcutDepth && !level.isEmpty {
+      level = level
+        .filter { !$0.isHidden && $0.alpha > 0 && !$0.accessibilityElementsHidden && !$0.isAccessibilityElement }
+        .flatMap { $0.subviews }
+      depth += 1
+    }
+    return level.filter { !$0.isHidden && $0.alpha > 0 }
   }
 }
 
