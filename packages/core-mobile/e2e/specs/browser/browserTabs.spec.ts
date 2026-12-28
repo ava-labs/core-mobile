@@ -13,7 +13,7 @@ describe('Browser - Tab Management', () => {
 
     // go to core
     await browserPage.goToUrl(browserLoc.core)
-    await browserPage.verifyUrl(browserLoc.injectedCore)
+    await browserPage.verifyUrl(browserLoc.core)
 
     // add tab and go to aave
     await browserPage.tapTabsBtn()

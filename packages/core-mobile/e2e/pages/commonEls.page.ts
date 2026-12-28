@@ -415,24 +415,40 @@ class CommonElsPage {
 
   async dismissBottomSheet(element = this.bottomSheet) {
     await actions.delay(1000)
-    let backBtn =
-      (await actions.getVisible(element)) &&
-      (await actions.getVisible(this.backButton))
-
-    while (backBtn) {
-      await actions.tap(this.backButton)
-      await actions.delay(500)
-      backBtn =
-        (await actions.getVisible(element)) &&
-        (await actions.getVisible(this.backButton))
-      console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
-    }
+    // Nested screens each have a Back button, so go back until there is none
+    await driver.waitUntil(
+      async () => {
+        const backBtn =
+          (await actions.getVisible(element)) &&
+          (await actions.getVisible(this.backButton))
+        console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
+        if (!backBtn) return true
+        await actions.tap(this.backButton)
+        await actions.delay(500)
+        return false
+      },
+      { timeout: 60000, timeoutMsg: 'The Back button did not go away' }
+    )
 
     await actions.waitFor(element, 30000)
     if (driver.isAndroid) {
       await driver.back()
     } else {
-      await actions.dragAndDrop(element, [0, 1500])
+      // Drag from the sheet's grabber: dragging from the middle only scrolls
+      // the sheet content when it is taller than the screen
+      const { x, y } = await element.getLocation()
+      const { width } = await element.getSize()
+      const { height } = await driver.getWindowSize()
+      const startX = Math.round(x + width / 2)
+      const startY = Math.round(y + 15)
+      await driver
+        .action('pointer', { parameters: { pointerType: 'touch' } })
+        .move({ x: startX, y: startY })
+        .down()
+        .pause(100)
+        .move({ duration: 300, x: startX, y: height - 10 })
+        .up()
+        .perform()
     }
     await actions.delay(1000)
     console.log('Dismissed bottom sheet')

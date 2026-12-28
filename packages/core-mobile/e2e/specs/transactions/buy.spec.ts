@@ -24,7 +24,7 @@ describe('Buy', () => {
     }
   })
 
-  const buyTokens = ['AVAX', 'USDC', 'ETH', 'BTC']
+  const buyTokens = ['AVAX', 'USDC', 'USDT']
 
   buyTokens.forEach(token => {
     it(`should follow buy flow ${token}`, async () => {

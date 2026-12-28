@@ -49,7 +49,7 @@ function getBySmartText(textOrId: string) {
 
 function getBySomeId(id: string) {
   return withPlatform(
-    `-ios predicate string:identifier CONTAINS "${id}"`,
+    `-ios predicate string:name CONTAINS "${id}"`,
     `android=new UiSelector().resourceIdMatches(".*${id}.*")`
   )
 }
