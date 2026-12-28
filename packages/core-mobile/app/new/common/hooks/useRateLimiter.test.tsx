@@ -3,14 +3,21 @@ import { Provider } from 'react-redux'
 import { configureStore } from '@reduxjs/toolkit'
 import { act, renderHook } from '@testing-library/react-hooks'
 import { securityReducer } from 'store/security/slice'
+import { LoginAttempt } from 'store/security/types'
 import {
   getTimeoutForAttempt,
   MAX_ATTEMPTS_BEFORE_LOCKOUT,
+  RateLimiter,
   useRateLimiter
 } from './useRateLimiter'
 
+let mockUptime = 0
+jest.mock('utils/getDeviceUptime', () => ({
+  getDeviceUptime: () => mockUptime
+}))
+
 const createStore = (
-  loginAttempt = { count: 0, countdown: 0 }
+  loginAttempt: LoginAttempt = { count: 0, countdown: 0 }
 ): ReturnType<typeof configureStore> =>
   configureStore({
     reducer: { security: securityReducer },
@@ -25,6 +32,15 @@ const renderRateLimiter = (store = createStore()) => {
     children: React.ReactNode
   }): React.JSX.Element => <Provider store={store}>{children}</Provider>
   return { store, ...renderHook(() => useRateLimiter(), { wrapper }) }
+}
+
+const waitWithAppOpen = (seconds: number): void => {
+  for (let i = 0; i < seconds; i++) {
+    mockUptime += 1
+    act(() => {
+      jest.advanceTimersByTime(1000)
+    })
+  }
 }
 
 describe('getTimeoutForAttempt', () => {
@@ -53,6 +69,7 @@ describe('getTimeoutForAttempt', () => {
 describe('useRateLimiter', () => {
   beforeEach(() => {
     jest.useFakeTimers()
+    mockUptime = 1000
   })
 
   afterEach(() => {
@@ -74,7 +91,7 @@ describe('useRateLimiter', () => {
     expect(
       (store.getState() as { security: { loginAttempt: unknown } }).security
         .loginAttempt
-    ).toEqual({ count: 5, countdown: 60 })
+    ).toEqual({ count: 5, countdown: 60, uptime: 1000 })
   })
 
   it('counts down and allows another attempt once the lockout expires', () => {
@@ -85,16 +102,10 @@ describe('useRateLimiter', () => {
     act(() => result.current.increaseAttempt())
     expect(result.current.remainingSeconds).toBe(60)
 
-    act(() => {
-      jest.advanceTimersByTime(1000)
-    })
+    waitWithAppOpen(1)
     expect(result.current.remainingSeconds).toBe(59)
 
-    for (let i = 0; i < 59; i++) {
-      act(() => {
-        jest.advanceTimersByTime(1000)
-      })
-    }
+    waitWithAppOpen(59)
     expect(result.current.remainingSeconds).toBe(0)
     expect(result.current.attemptAllowed).toBe(true)
 
@@ -110,14 +121,70 @@ describe('useRateLimiter', () => {
     expect(result.current.attemptAllowed).toBe(false)
     expect(result.current.remainingSeconds).toBe(120)
 
-    act(() => {
-      jest.advanceTimersByTime(120 * 1000)
-    })
+    waitWithAppOpen(120)
     expect(result.current.attemptAllowed).toBe(true)
 
     // next failure after a persisted 7 → 8th → 60 minutes
     act(() => result.current.increaseAttempt())
     expect(result.current.remainingSeconds).toBe(3600)
+  })
+
+  it('counts the time spent in the background', () => {
+    const { result } = renderRateLimiter(
+      createStore({ count: 6, countdown: 300, uptime: 1000 })
+    )
+
+    // timers don't run in the background, only one fires on return
+    mockUptime += 100
+    act(() => {
+      jest.advanceTimersByTime(1000)
+    })
+    expect(result.current.remainingSeconds).toBe(200)
+
+    mockUptime += 200
+    act(() => {
+      jest.advanceTimersByTime(1000)
+    })
+    expect(result.current.attemptAllowed).toBe(true)
+  })
+
+  it('counts the time the app was closed as soon as it opens', () => {
+    mockUptime = 1100
+    const { result } = renderRateLimiter(
+      createStore({ count: 6, countdown: 300, uptime: 1000 })
+    )
+    expect(result.current.remainingSeconds).toBe(200)
+  })
+
+  it('never reports a lockout that ended while the app was closed', () => {
+    mockUptime = 1300
+    const { result } = renderRateLimiter(
+      createStore({ count: 6, countdown: 300, uptime: 1000 })
+    )
+    expect(
+      result.all.map(value => (value as RateLimiter).attemptAllowed)
+    ).not.toContain(false)
+  })
+
+  it('counts only the time since boot after a reboot', () => {
+    mockUptime = 40
+    const { result } = renderRateLimiter(
+      createStore({ count: 6, countdown: 300, uptime: 1000 })
+    )
+    expect(result.current.remainingSeconds).toBe(260)
+
+    waitWithAppOpen(10)
+    expect(result.current.remainingSeconds).toBe(250)
+  })
+
+  it('does not shorten the lockout when the device date changes', () => {
+    const { result } = renderRateLimiter(
+      createStore({ count: 6, countdown: 300, uptime: 1000 })
+    )
+
+    jest.setSystemTime(Date.now() + 24 * 60 * 60 * 1000)
+    waitWithAppOpen(1)
+    expect(result.current.remainingSeconds).toBe(299)
   })
 
   it('reset clears the counter so the next failure is attempt 1 again', () => {
