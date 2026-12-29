@@ -9,7 +9,7 @@ import React, {
   useRef,
   useState
 } from 'react'
-import { TextInput } from 'react-native'
+import { AppState, TextInput } from 'react-native'
 import Animated, {
   cancelAnimation,
   SharedValue,
@@ -137,7 +137,7 @@ export const DialReadout = forwardRef<DialReadoutHandle, DialReadoutProps>(
 
     // UI-thread mirror of editing state so the display worklet can step aside
     // and let the controlled draft own the text while the user types. Set
-    // synchronously at the enter/exit points (startEdit / handleBlur) rather
+    // synchronously at the enter/exit points (startEdit / commitEdit) rather
     // than via an effect — an effect trails `isEditing` by a frame, briefly
     // letting both the controlled value and the animated text drive the input
     // at the boundary.
@@ -319,7 +319,7 @@ export const DialReadout = forwardRef<DialReadoutHandle, DialReadoutProps>(
       }
     }, [draft, max, progressSv, isActive])
 
-    const handleBlur = useCallback(() => {
+    const commitEdit = useCallback(() => {
       if (draft !== null) {
         // Commit the draft (empty → 0 via commitDraftText) rather than
         // reverting to `value`, so a cleared field can reach 0 (CP-14578).
@@ -331,6 +331,12 @@ export const DialReadout = forwardRef<DialReadoutHandle, DialReadoutProps>(
       isEditingSv.value = false
       setDraft(null)
     }, [draft, progressSv, onChange, onCommit, max, isEditingSv])
+
+    // Leaving the app closes the keyboard, but the user is still editing. The
+    // input must stay editable to get the focus back
+    const handleBlur = useCallback(() => {
+      if (AppState.currentState === 'active') commitEdit()
+    }, [commitEdit])
 
     // While editing, roll *gesture-driven* `value` changes into the draft so a
     // drag or preset-tap with the keyboard open updates the typed text. Gate
@@ -443,7 +449,7 @@ export const DialReadout = forwardRef<DialReadoutHandle, DialReadoutProps>(
             placeholderTextColor={alpha(colors.$textPrimary, 0.3)}
             onChangeText={handleChangeText}
             onBlur={handleBlur}
-            onSubmitEditing={handleBlur}
+            onSubmitEditing={commitEdit}
             keyboardType="decimal-pad"
             allowFontScaling={false}
             // Idle inputs stay out of Android's focus chain — otherwise

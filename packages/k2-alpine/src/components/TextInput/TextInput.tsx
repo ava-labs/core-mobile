@@ -1,6 +1,7 @@
 import { SxProp } from 'dripsy'
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import {
+  AppState,
   TextInput as _TextInput,
   TextInputProps as _TextInputProps,
   TextStyle
@@ -57,6 +58,12 @@ export const TextInput = forwardRef<TextInputRef, TextInputProps>(
       clear: () => inputRef.current?.clear()
     }))
 
+    // Leaving the app closes the keyboard, but the user is not done with the
+    // field, so don't let it submit or refocus
+    const handleBlur: _TextInputProps['onBlur'] = event => {
+      if (AppState.currentState === 'active') onBlur?.(event)
+    }
+
     return (
       <View
         sx={{
@@ -81,7 +88,7 @@ export const TextInput = forwardRef<TextInputRef, TextInputProps>(
               allowFontScaling={false}
               textAlign={textAlign}
               ref={inputRef}
-              onBlur={onBlur}
+              onBlur={handleBlur}
               keyboardType={keyboardType}
               onSubmitEditing={onSubmitEditing}
               submitBehavior={submitBehavior}
