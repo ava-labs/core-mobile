@@ -101,7 +101,9 @@ onlineManager.setEventListener(setOnline => {
       return
     }
 
-    if (state.isInternetReachable) hasRetriedCheck = false
+    if (state.isInternetReachable || state.isConnected === false) {
+      hasRetriedCheck = false
+    }
 
     if (state.isInternetReachable !== null) {
       const wasReachable = lastReachable

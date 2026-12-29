@@ -194,4 +194,19 @@ describe('ReactQueryProvider connectivity handling', () => {
 
     expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
   })
+
+  it('repeats the check again after reconnecting', () => {
+    // both checks fail, then the Wi-Fi disconnects
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: false })
+    mockRefresh.mockClear()
+
+    // it reconnects and the first check fails
+    mockNetInfoListener?.({ isInternetReachable: null, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
+  })
 })
