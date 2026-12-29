@@ -25,7 +25,7 @@ index e0762e8..4a0ecd1 100644
          val verticalInsets = InsetsCompat.of(0, topInset, 0, bottomInset)
  
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
-index b9e6e2e..63f8ffb 100644
+index b9e6e2e..2f4caa6 100644
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
 +++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
 @@ -10,10 +10,12 @@ import android.view.LayoutInflater
@@ -41,15 +41,7 @@ index b9e6e2e..63f8ffb 100644
  import androidx.appcompat.app.AppCompatActivity
  import androidx.appcompat.widget.Toolbar
  import androidx.coordinatorlayout.widget.CoordinatorLayout
-@@ -39,6 +41,7 @@ import com.swmansion.rnscreens.stack.views.ScreensCoordinatorLayout
- import com.swmansion.rnscreens.utils.DeviceUtils
- import com.swmansion.rnscreens.utils.RNSLog
- import com.swmansion.rnscreens.utils.resolveBackgroundColor
-+import java.lang.ref.WeakReference
- import kotlin.math.max
- 
- sealed class KeyboardState
-@@ -392,7 +395,7 @@ class ScreenStackFragment :
+@@ -392,7 +394,7 @@ class ScreenStackFragment :
          return sheetDelegate.createSheetExitAnimator(sheetAnimationContext)
      }
  
@@ -58,7 +50,7 @@ index b9e6e2e..63f8ffb 100644
  
      private fun resolveBackgroundColor(screen: Screen): Int? {
          val screenColor =
-@@ -604,3 +607,85 @@ class ScreenStackFragment :
+@@ -604,3 +606,74 @@ class ScreenStackFragment :
          private const val TAG = "ScreenStackFragment"
      }
  }
@@ -72,40 +64,21 @@ index b9e6e2e..63f8ffb 100644
 +// ScrollView just scrolls/flings and clamps at top on its own; a gesture that starts at the top
 +// is unaffected and still hands off normally.
 +private class GestureAwareBottomSheetBehavior<V : View> : BottomSheetBehavior<V>() {
-+    private var scrollingChildAtLayout = WeakReference<View>(null)
 +    private var startedScrolled = false
 +
-+    // Patched (CP-15291): the stock behavior leaves every touch on its scrolling child to nested
-+    // scrolling. Content that fits never starts one, so hide it from the lookup in super and let
-+    // the sheet take the drag.
-+    override fun onLayoutChild(
-+        parent: CoordinatorLayout,
-+        child: V,
-+        layoutDirection: Int,
-+    ): Boolean {
-+        val view = findNestedScrollingView(child)
-+        val fits = view != null && fits(view)
-+        if (fits) view?.isNestedScrollingEnabled = false
-+        val handled = super.onLayoutChild(parent, child, layoutDirection)
-+        if (fits) view?.isNestedScrollingEnabled = true
-+        scrollingChildAtLayout = WeakReference(if (fits) null else view)
-+        return handled
-+    }
-+
-+    // Patched (CP-15291): the scrolling child is only looked up in onLayoutChild, and pushing a
-+    // screen inside the sheet doesn't lay the sheet out again. It then keeps the previous screen's
-+    // ScrollView and ignores every drag, on the grabber too. Look it up again when a touch starts.
++    // Patched (CP-15291, https://github.com/software-mansion/react-native-screens/issues/5119):
++    // the scrolling child is only looked up in onLayoutChild, and pushing a screen inside the sheet
++    // doesn't lay the sheet out again. It then keeps the previous screen's ScrollView and ignores
++    // every drag, on the grabber too. Look it up again when a touch starts.
 +    override fun onInterceptTouchEvent(
 +        parent: CoordinatorLayout,
 +        child: V,
 +        event: MotionEvent,
 +    ): Boolean {
 +        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-+            if (findNestedScrollingView(child)?.takeUnless(::fits) !== scrollingChildAtLayout.get()) {
-+                onLayoutChild(parent, child, parent.layoutDirection)
-+            }
++            updateScrollingChild(parent, child)
 +            // CP-14976 for scroll views without nestedScrollEnabled, which never reach
-+            // onStartNestedScroll. The header is drawn over them and always drags the sheet.
++            // onStartNestedScroll. A touch on the header, drawn over them, doesn't count.
 +            val isTouched = { view: View -> parent.isPointInChildBounds(view, event.x.toInt(), event.y.toInt()) }
 +            startedScrolled =
 +                findView(child) { it is AppBarLayout && isTouched(it) } == null &&
@@ -114,11 +87,19 @@ index b9e6e2e..63f8ffb 100644
 +        return !startedScrolled && super.onInterceptTouchEvent(parent, child, event)
 +    }
 +
-+    // Only a ScrollView: a pull-to-refresh wrapper never reports that it can scroll
-+    private fun fits(view: View) = view is ScrollView && !view.canScrollVertically(-1) && !view.canScrollVertically(1)
-+
-+    // Same search as BottomSheetBehavior.findScrollingChild, which is package-private
-+    private fun findNestedScrollingView(view: View) = findView(view) { it.isNestedScrollingEnabled }
++    // A ScrollView whose content fits never starts a nested scroll, so the sheet would wait for it
++    // forever. Hide it from the lookup to let the sheet take the drag.
++    private fun updateScrollingChild(
++        parent: CoordinatorLayout,
++        child: V,
++    ) {
++        val idleScrollView =
++            findView(child) { it.isNestedScrollingEnabled }
++                ?.takeIf { it is ScrollView && !it.canScrollVertically(-1) && !it.canScrollVertically(1) }
++        idleScrollView?.isNestedScrollingEnabled = false
++        onLayoutChild(parent, child, parent.layoutDirection)
++        idleScrollView?.isNestedScrollingEnabled = true
++    }
 +
 +    private fun findView(
 +        view: View,
