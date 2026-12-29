@@ -6,7 +6,8 @@ import {
   getMaxDecimals,
   normalizeValue,
   normalizeNumericTextInput,
-  parseDecimalToBigInt
+  parseDecimalToBigInt,
+  rescaleTokenUnit
 } from './tokenUnitInput'
 
 const xpChainToken = {
@@ -346,5 +347,47 @@ describe('parseDecimalToBigInt', () => {
       expect(parseDecimalToBigInt('0.000001', 18)).toBe(1000000000000n)
       expect(parseDecimalToBigInt('0.00000001', 8)).toBe(1n)
     })
+  })
+})
+
+describe('rescaleTokenUnit', () => {
+  it('truncates an 18-decimal amount to 9 decimals', () => {
+    const cChainBalance = new TokenUnit(3989631915993070086n, 18, 'AVAX')
+
+    const result = rescaleTokenUnit(
+      cChainBalance.mul(0.5),
+      xpChainToken.maxDecimals,
+      xpChainToken.symbol
+    )
+
+    expect(result.getMaxDecimals()).toBe(9)
+    expect(result.toSubUnit()).toBe(1994815957n)
+    expect(result.toDisplay()).toBe(cChainBalance.mul(0.5).toDisplay())
+  })
+
+  it('never exceeds the source amount', () => {
+    const result = rescaleTokenUnit(
+      new TokenUnit(1999999999999999999n, 18, 'AVAX'),
+      9,
+      'AVAX'
+    )
+
+    expect(result.toSubUnit()).toBe(1999999999n)
+  })
+
+  it('scales up when the target has more decimals', () => {
+    const result = rescaleTokenUnit(new TokenUnit(15n, 1, 'AVAX'), 9, 'AVAX')
+
+    expect(result.toSubUnit()).toBe(1500000000n)
+  })
+
+  it('keeps the value when decimals already match', () => {
+    const result = rescaleTokenUnit(
+      new TokenUnit(1994800000n, 9, 'AVAX'),
+      9,
+      'AVAX'
+    )
+
+    expect(result.toSubUnit()).toBe(1994800000n)
   })
 })
