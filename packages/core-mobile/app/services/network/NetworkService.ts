@@ -25,6 +25,7 @@ import { SentryTag, SpanName } from 'services/sentry/types'
 import { mapToVmNetwork } from 'vmModule/utils/mapToVmNetwork'
 import { ChainInfo } from '@avalabs/glacier-sdk'
 import GlacierService from 'services/glacier/GlacierService'
+import { retryOnConnectionError } from 'utils/api/common/retryOnConnectionError'
 import { NETWORK_P, NETWORK_P_TEST, NETWORK_X, NETWORK_X_TEST } from './consts'
 
 if (!Config.PROXY_URL)
@@ -152,7 +153,7 @@ class NetworkService {
       ? `${Config.PROXY_URL}/networks?includeSolana`
       : `${Config.PROXY_URL}/networks`
 
-    const response = await fetch(url)
+    const response = await retryOnConnectionError(() => fetch(url))
     const networks: Network[] = await response.json()
 
     return networks.reduce((acc, network) => {
@@ -162,8 +163,8 @@ class NetworkService {
   }
 
   private async fetchDeBankNetworks(): Promise<Networks> {
-    const response = await fetch(
-      `${Config.PROXY_URL}/proxy/debank/v1/chain/list`
+    const response = await retryOnConnectionError(() =>
+      fetch(`${Config.PROXY_URL}/proxy/debank/v1/chain/list`)
     )
     if (!response.ok) {
       throw Error('fetchDeBankNetworks failed: ' + response.statusText)
@@ -202,8 +203,10 @@ class NetworkService {
       }
       return addIdToPromise(
         (async () => {
-          const tokenResponse = await fetch(
-            `${Config.PROXY_URL}/proxy/debank/v1/token?chain_id=${chainId}&id=${network.nativeTokenId}`
+          const tokenResponse = await retryOnConnectionError(() =>
+            fetch(
+              `${Config.PROXY_URL}/proxy/debank/v1/token?chain_id=${chainId}&id=${network.nativeTokenId}`
+            )
           )
           if (!tokenResponse.ok) {
             throw Error('Failed to fetch debank/v1/token')

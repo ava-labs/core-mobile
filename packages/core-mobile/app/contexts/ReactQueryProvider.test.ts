@@ -14,11 +14,13 @@ import { NetInfoState } from '@react-native-community/netinfo'
 let mockNetInfoListener: ((state: Partial<NetInfoState>) => void) | undefined
 let mockSetOnlineFn: jest.Mock
 let mockInvalidateQueries: jest.Mock
+const mockRefresh = jest.fn().mockResolvedValue(undefined)
 
 jest.mock('@react-native-community/netinfo', () => ({
   __esModule: true,
   default: {
     configure: jest.fn(),
+    refresh: () => mockRefresh(),
     addEventListener: jest.fn((cb: (state: Partial<NetInfoState>) => void) => {
       mockNetInfoListener = cb
       return jest.fn() // unsubscribe
@@ -95,6 +97,7 @@ describe('ReactQueryProvider connectivity handling', () => {
   beforeEach(() => {
     mockSetOnlineFn.mockClear()
     mockInvalidateQueries.mockClear()
+    mockRefresh.mockClear()
   })
 
   // NOTE: tests share module-level `lastReachable` state and run in order.
@@ -131,13 +134,45 @@ describe('ReactQueryProvider connectivity handling', () => {
     expect(mockInvalidateQueries).not.toHaveBeenCalled()
   })
 
-  it('sets offline when isInternetReachable is false', () => {
-    mockNetInfoListener?.({
-      isInternetReachable: false,
-      isConnected: true
-    })
+  it('repeats the check once and stays online when it then succeeds', () => {
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
 
+    mockNetInfoListener?.({ isInternetReachable: null, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+
+    expect(mockSetOnlineFn).not.toHaveBeenCalledWith(false)
+    expect(mockInvalidateQueries).not.toHaveBeenCalled()
+  })
+
+  it('sets offline when the repeated check fails too', () => {
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    expect(mockSetOnlineFn).not.toHaveBeenCalled()
+
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
     expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
+  })
+
+  it('refreshes the data on recovery when the check could not be repeated', async () => {
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    mockSetOnlineFn.mockClear()
+    mockInvalidateQueries.mockClear()
+    mockRefresh.mockRejectedValueOnce(new Error('native module failed'))
+
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    await new Promise(process.nextTick)
+    expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
+
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    expect(mockSetOnlineFn).toHaveBeenLastCalledWith(true)
+    expect(mockInvalidateQueries).toHaveBeenCalledTimes(1)
+
+    // leave it offline for the next test
+    mockNetInfoListener?.({ isInternetReachable: null, isConnected: false })
+    mockSetOnlineFn.mockClear()
+    mockInvalidateQueries.mockClear()
   })
 
   it('invalidates queries on offline → online transition', () => {
@@ -158,5 +193,20 @@ describe('ReactQueryProvider connectivity handling', () => {
     })
 
     expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
+  })
+
+  it('repeats the check again after reconnecting', () => {
+    // both checks fail, then the Wi-Fi disconnects
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: false })
+    mockRefresh.mockClear()
+
+    // it reconnects and the first check fails
+    mockNetInfoListener?.({ isInternetReachable: null, isConnected: true })
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
   })
 })

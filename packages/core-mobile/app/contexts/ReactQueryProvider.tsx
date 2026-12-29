@@ -80,10 +80,31 @@ const onAppStateChange = (status: AppStateStatus): void => {
 // offline to online. Use a real iOS device for connectivity testing.
 let lastReachable: boolean | null = null
 
+// The first check after coming back to the app can fail on a connection that
+// iOS closed while it was suspended, so a failed check is repeated once.
+let hasRetriedCheck = false
+
 // NetInfo event listener: uses isInternetReachable as primary signal,
 // with isConnected as fast fallback for disconnect detection.
 onlineManager.setEventListener(setOnline => {
   const unsub = NetInfo.addEventListener(state => {
+    if (
+      state.isInternetReachable === false &&
+      state.isConnected &&
+      !hasRetriedCheck
+    ) {
+      hasRetriedCheck = true
+      NetInfo.refresh().catch(() => {
+        lastReachable = false
+        setOnline(false)
+      })
+      return
+    }
+
+    if (state.isInternetReachable || state.isConnected === false) {
+      hasRetriedCheck = false
+    }
+
     if (state.isInternetReachable !== null) {
       const wasReachable = lastReachable
       lastReachable = state.isInternetReachable

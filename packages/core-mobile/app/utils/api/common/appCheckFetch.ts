@@ -2,6 +2,7 @@ import { fetch as nitroFetch } from 'react-native-nitro-fetch'
 import { fetch as expoFetch } from 'expo/fetch'
 import AppCheckService from 'services/fcm/AppCheckService'
 import Logger from 'utils/Logger'
+import { retryOnConnectionError } from './retryOnConnectionError'
 
 export const APPCHECK_HEADER = 'X-Firebase-AppCheck'
 
@@ -83,7 +84,9 @@ export const appCheckFetch = async (
 /**
  * App Check fetch with streaming support.
  * Uses expo/fetch which supports ReadableStream for response.body.
- * No retry — streaming responses are always consumed and non-replayable.
+ * No retry once there is a response — streaming responses are always consumed
+ * and non-replayable. A request that fails before any response is repeated
+ * once, so only use this for reads.
  */
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export const appCheckStreamingFetch = async (
@@ -94,12 +97,14 @@ export const appCheckStreamingFetch = async (
   const headers = new Headers(init?.headers)
   headers.set(APPCHECK_HEADER, token)
 
-  return expoFetch(url, {
-    method: init?.method,
-    headers,
-    body: init?.body ?? undefined,
-    signal: init?.signal ?? undefined
-  })
+  return retryOnConnectionError(() =>
+    expoFetch(url, {
+      method: init?.method,
+      headers,
+      body: init?.body ?? undefined,
+      signal: init?.signal ?? undefined
+    })
+  )
 }
 
 export const appCheckPostJson = async (
