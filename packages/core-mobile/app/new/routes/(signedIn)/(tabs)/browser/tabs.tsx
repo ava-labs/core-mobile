@@ -69,7 +69,7 @@ const TabsScreen = (): JSX.Element => {
   const dispatch = useDispatch()
   const insets = useSafeAreaInsets()
   const { theme } = useTheme()
-  const { setUrlEntry, handleClearAndFocus, browserRefs } = useBrowserContext()
+  const { setUrlEntry, shouldFocusOnReturn, browserRefs } = useBrowserContext()
 
   const tabs = useSelector(selectAllTabs)
   const snapshotTimestamps = useSelector(selectAllSnapshotTimestamps)
@@ -77,10 +77,11 @@ const TabsScreen = (): JSX.Element => {
   const sortedTabs = useMemo(() => [...tabs].reverse(), [tabs])
 
   const handleAddTab = useCallback(() => {
-    handleClearAndFocus()
+    setUrlEntry('')
+    shouldFocusOnReturn.current = true
     dispatch(addTab())
     back()
-  }, [dispatch, handleClearAndFocus, back])
+  }, [dispatch, setUrlEntry, shouldFocusOnReturn, back])
 
   function handleCloseTab(tab: Tab): void {
     const isDeletingLastTab = sortedTabs.length === 1

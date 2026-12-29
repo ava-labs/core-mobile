@@ -46,6 +46,8 @@
 		8E858A5E28AFD47300236EF2 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		8EA3A01428EF82E100F753C2 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA3A01228EF82E100F753C2 /* AppDelegate.swift */; };
 		8EA4B4D128EF9B4D00A06DBA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA3A01228EF82E100F753C2 /* AppDelegate.swift */; };
+		C15296022EF1A00000A1B2C2 /* DeviceUptime.m in Sources */ = {isa = PBXBuildFile; fileRef = C15296012EF1A00000A1B2C1 /* DeviceUptime.m */; };
+		C15296032EF1A00000A1B2C3 /* DeviceUptime.m in Sources */ = {isa = PBXBuildFile; fileRef = C15296012EF1A00000A1B2C1 /* DeviceUptime.m */; };
 		8EACAADB2BD84A3300A987BA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8EACAADA2BD84A3300A987BA /* PrivacyInfo.xcprivacy */; };
 		8EACAADC2BD84A3300A987BA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8EACAADA2BD84A3300A987BA /* PrivacyInfo.xcprivacy */; };
 		8EE9988B28B537A40088DE7C /* InfoRelease.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8EE9988A28B537A40088DE7C /* InfoRelease.plist */; };
@@ -143,6 +145,7 @@
 		8E83528A28F09E0900880FD3 /* OpenSSL.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = OpenSSL.xcframework; path = "Pods/OpenSSL-Universal/Frameworks/OpenSSL.xcframework"; sourceTree = "<group>"; };
 		8E858A6628AFD47300236EF2 /* AvaxWalletInternal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AvaxWalletInternal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8EA3A01228EF82E100F753C2 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		C15296012EF1A00000A1B2C1 /* DeviceUptime.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DeviceUptime.m; sourceTree = "<group>"; };
 		8EACAADA2BD84A3300A987BA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8EE9988A28B537A40088DE7C /* InfoRelease.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = InfoRelease.plist; path = AvaxWallet/InfoRelease.plist; sourceTree = "<group>"; };
 		96238D1F7DE75055684FB103 /* libPods-common-AvaxWallet.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-common-AvaxWallet.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -223,6 +226,7 @@
 				81ACC3922BD1B2860089FEBA /* BootSplash.storyboard */,
 				0BA5138A27D234C200A25188 /* AvaxWallet-Bridging-Header.h */,
 				8EA3A01228EF82E100F753C2 /* AppDelegate.swift */,
+				C15296012EF1A00000A1B2C1 /* DeviceUptime.m */,
 				8EACAADA2BD84A3300A987BA /* PrivacyInfo.xcprivacy */,
 			);
 			name = AvaxWallet;
@@ -852,6 +856,7 @@
 			files = (
 				816F9FEE2ED10A20001A5187 /* branch.json in Sources */,
 				8EA4B4D128EF9B4D00A06DBA /* AppDelegate.swift in Sources */,
+				C15296022EF1A00000A1B2C2 /* DeviceUptime.m in Sources */,
 				A96E77CAD2ABB49A6ACACD2C /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -878,6 +883,7 @@
 			files = (
 				816F9FEF2ED10A20001A5187 /* branch.json in Sources */,
 				8EA3A01428EF82E100F753C2 /* AppDelegate.swift in Sources */,
+				C15296032EF1A00000A1B2C3 /* DeviceUptime.m in Sources */,
 				C7062D69B313585A64C52506 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

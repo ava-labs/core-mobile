@@ -14,10 +14,8 @@ export const getSecretRevealWarningCopy = (
   return {
     title: `Never share your ${label}`,
     description:
-      `Anyone with your ${label} can take full control of your wallet and steal your funds.\n\n` +
-      `• Never share it with anyone, or enter it on a website or app you don't trust.\n` +
-      `• Core support will never ask for your ${label}.\n` +
-      `• Make sure no one can see your screen.`
+      `Anyone with your ${label} can take full control of your wallet and steal your funds. ` +
+      `Never share it. Core support will never ask for your ${label}. Make sure no one can see your screen.`
   }
 }
 

@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
-  decreaseCountdown,
+  getRemainingCountdown,
   resetLoginAttempt,
   selectLoginAttempt,
-  setLoginAttempt
+  setLoginAttempt,
+  updateCountdown
 } from 'store/security'
+import { getDeviceUptime } from 'utils/getDeviceUptime'
 
 /**
  * Number of failed PIN attempts allowed before the lockout kicks in.
@@ -41,28 +43,36 @@ export type RateLimiter = {
 }
 
 export function useRateLimiter(): RateLimiter {
-  const { count, countdown } = useSelector(selectLoginAttempt)
-  const attemptAllowed = useMemo(() => countdown === 0, [countdown])
+  const loginAttempt = useSelector(selectLoginAttempt)
+  const { count } = loginAttempt
+  const isCountingDown = loginAttempt.countdown > 0
+  // The stored countdown is outdated when the app comes back, so don't wait
+  // for the next update to know if the lockout is over
+  const countdown = isCountingDown
+    ? getRemainingCountdown(loginAttempt, getDeviceUptime())
+    : 0
+  const attemptAllowed = countdown === 0
   const dispatch = useDispatch()
 
   useEffect(() => {
-    //on rate limit attempt change, start counter
-    const intervalId =
-      countdown > 0
-        ? setInterval(() => {
-            dispatch(decreaseCountdown())
-          }, 1000)
-        : undefined
+    if (!isCountingDown) return
+
+    const update = (): void => {
+      dispatch(updateCountdown(getDeviceUptime()))
+    }
+    update()
+    const intervalId = setInterval(update, 1000)
 
     return () => clearInterval(intervalId)
-  }, [count, countdown, dispatch])
+  }, [isCountingDown, dispatch])
 
   const increaseAttempt = useCallback(() => {
     const currentAttempt = count + 1
     dispatch(
       setLoginAttempt({
         count: currentAttempt,
-        countdown: getTimeoutForAttempt(currentAttempt)
+        countdown: getTimeoutForAttempt(currentAttempt),
+        uptime: getDeviceUptime()
       })
     )
   }, [count, dispatch])
@@ -75,6 +85,6 @@ export function useRateLimiter(): RateLimiter {
     attemptAllowed,
     increaseAttempt,
     reset,
-    remainingSeconds: countdown
+    remainingSeconds: Math.ceil(countdown)
   }
 }

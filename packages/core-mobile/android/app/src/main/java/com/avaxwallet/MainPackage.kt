@@ -10,6 +10,7 @@ class MainPackage : ReactPackage {
         val modules: MutableList<NativeModule> = ArrayList()
         modules.add(FullScreenActivity(reactContext))
         modules.add(SecureActivity(reactContext))
+        modules.add(DeviceUptime(reactContext))
         return modules
     }
 
