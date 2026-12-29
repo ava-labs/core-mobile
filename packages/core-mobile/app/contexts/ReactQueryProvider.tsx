@@ -94,7 +94,10 @@ onlineManager.setEventListener(setOnline => {
       !hasRetriedCheck
     ) {
       hasRetriedCheck = true
-      NetInfo.refresh().catch(() => setOnline(false))
+      NetInfo.refresh().catch(() => {
+        lastReachable = false
+        setOnline(false)
+      })
       return
     }
 

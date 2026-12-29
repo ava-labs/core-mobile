@@ -155,6 +155,26 @@ describe('ReactQueryProvider connectivity handling', () => {
     expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
   })
 
+  it('refreshes the data on recovery when the check could not be repeated', async () => {
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    mockSetOnlineFn.mockClear()
+    mockInvalidateQueries.mockClear()
+    mockRefresh.mockRejectedValueOnce(new Error('native module failed'))
+
+    mockNetInfoListener?.({ isInternetReachable: false, isConnected: true })
+    await new Promise(process.nextTick)
+    expect(mockSetOnlineFn).toHaveBeenCalledWith(false)
+
+    mockNetInfoListener?.({ isInternetReachable: true, isConnected: true })
+    expect(mockSetOnlineFn).toHaveBeenLastCalledWith(true)
+    expect(mockInvalidateQueries).toHaveBeenCalledTimes(1)
+
+    // leave it offline for the next test
+    mockNetInfoListener?.({ isInternetReachable: null, isConnected: false })
+    mockSetOnlineFn.mockClear()
+    mockInvalidateQueries.mockClear()
+  })
+
   it('invalidates queries on offline → online transition', () => {
     // lastReachable is now false from previous test
     mockNetInfoListener?.({
