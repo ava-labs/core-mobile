@@ -299,8 +299,25 @@ class CommonElsPage {
     filterDropdown = this.filterDropdown
   ) {
     await actions.delay(2000)
+    // A list left scrolled down hides the Filter button behind the collapsed
+    // header. Swiping the app starts mid-screen, away from the system edge
+    // gestures, and scrolls whichever tab is showing
+    if (driver.isIOS) {
+      await driver.waitUntil(
+        async () => {
+          if (await filterDropdown.isDisplayed()) return true
+          await driver.execute('mobile: swipe', { direction: 'down' })
+          return false
+        },
+        { timeout: 60000, timeoutMsg: 'The Filter button did not show up' }
+      )
+    }
     await actions.click(filterDropdown)
     await actions.delay(2000)
+    // On iOS the keyboard can open over the menu and cover its lower items
+    if (driver.isIOS && (await driver.isKeyboardShown())) {
+      await driver.hideKeyboard()
+    }
     await this.selectDropdownItem(item)
   }
 
@@ -415,24 +432,40 @@ class CommonElsPage {
 
   async dismissBottomSheet(element = this.bottomSheet) {
     await actions.delay(1000)
-    let backBtn =
-      (await actions.getVisible(element)) &&
-      (await actions.getVisible(this.backButton))
-
-    while (backBtn) {
-      await actions.tap(this.backButton)
-      await actions.delay(500)
-      backBtn =
-        (await actions.getVisible(element)) &&
-        (await actions.getVisible(this.backButton))
-      console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
-    }
+    // Nested screens each have a Back button, so go back until there is none
+    await driver.waitUntil(
+      async () => {
+        const backBtn =
+          (await actions.getVisible(element)) &&
+          (await actions.getVisible(this.backButton))
+        console.log(`backBtn is visible on the bottom sheet? - ${backBtn}`)
+        if (!backBtn) return true
+        await actions.tap(this.backButton)
+        await actions.delay(500)
+        return false
+      },
+      { timeout: 60000, timeoutMsg: 'The Back button did not go away' }
+    )
 
     await actions.waitFor(element, 30000)
     if (driver.isAndroid) {
       await driver.back()
     } else {
-      await actions.dragAndDrop(element, [0, 1500])
+      // Drag from the sheet's grabber: dragging from the middle only scrolls
+      // the sheet content when it is taller than the screen
+      const { x, y } = await element.getLocation()
+      const { width } = await element.getSize()
+      const { height } = await driver.getWindowSize()
+      const startX = Math.round(x + width / 2)
+      const startY = Math.round(y + 15)
+      await driver
+        .action('pointer', { parameters: { pointerType: 'touch' } })
+        .move({ x: startX, y: startY })
+        .down()
+        .pause(100)
+        .move({ duration: 300, x: startX, y: height - 10 })
+        .up()
+        .perform()
     }
     await actions.delay(1000)
     console.log('Dismissed bottom sheet')

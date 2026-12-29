@@ -1,6 +1,6 @@
 import { View } from '@avalabs/k2-alpine'
 import { useBottomTabBarHeight } from 'common/hooks/useBottomTabBarHeight'
-import React, { forwardRef, useMemo } from 'react'
+import React, { forwardRef, useCallback, useMemo, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import {
   CollapsibleRef,
@@ -54,6 +54,18 @@ export const CollapsibleTabsContainer = forwardRef<
     },
     ref
   ): JSX.Element => {
+    // The native pager is recreated when a frozen screen comes back, and it
+    // opens on its initial page, so keep that page set to the current tab.
+    const [currentIndex, setCurrentIndex] = useState(0)
+
+    const handleIndexChange = useCallback(
+      (index: number) => {
+        setCurrentIndex(index)
+        onIndexChange?.(index)
+      },
+      [onIndexChange]
+    )
+
     const content = useMemo(() => {
       return tabs.map(tab => (
         <Tabs.Tab key={tab.tabName} name={tab.tabName}>
@@ -78,13 +90,14 @@ export const CollapsibleTabsContainer = forwardRef<
     return (
       <Tabs.Container
         ref={ref}
+        initialTabName={tabs[currentIndex]?.tabName}
         headerContainerStyle={styles.tabsContainer}
         containerStyle={styles.overflow}
         renderHeader={renderHeader}
         renderTabBar={renderTabBar}
         pagerProps={pagerProps}
         onTabChange={onTabChange}
-        onIndexChange={onIndexChange}
+        onIndexChange={handleIndexChange}
         minHeaderHeight={minHeaderHeight}
         useLayoutHeaderInset={useLayoutHeaderInset}>
         {content}
