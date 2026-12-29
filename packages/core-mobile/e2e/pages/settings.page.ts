@@ -322,6 +322,8 @@ class Settings {
       await common.tapAndroidDeleteAlert()
       await actions.waitFor(selectors.getByText(`Add ${network} address`))
       await this.setAddress(network, address)
+      // the edit form saves on submit; leaving before that drops the new address
+      await actions.waitFor(selectors.getById(`contact_delete_btn__${network}`))
     }
     // exit the edit contact form
     await common.goBack()
@@ -341,8 +343,13 @@ class Settings {
     await actions.tap(this.typeInOrPasteAddress)
     const input = selectors.getById(`advanced_input__${network.toLowerCase()}`)
     await actions.scrollTo(input, 'down')
-    await actions.type(input, address)
-    await actions.tapEnterOnKeyboard()
+    if (driver.isIOS) {
+      // A trailing newline submits even when the software keyboard is hidden
+      await actions.type(input, `${address}\n`)
+    } else {
+      await actions.type(input, address)
+      await actions.tapEnterOnKeyboard()
+    }
   }
 
   async verifyContact(address: string, contactName: string) {
@@ -460,9 +467,13 @@ class Settings {
     await actions.isNotVisible(this.privateKeyAccount(accountName))
   }
 
-  async tapWalletByName(walletName = 'Wallet 2', accountName = 'Account 1') {
+  async tapWalletByName(
+    walletName = 'Wallet 2',
+    accountName = 'Account 1',
+    accountWalletName = walletName
+  ) {
     await actions.tap(this.manageAccountsWalletName(walletName))
-    await this.verifyMyWalletsAccountName(accountName, walletName)
+    await this.verifyMyWalletsAccountName(accountName, accountWalletName)
   }
 
   async verifyAccountDetail(
@@ -672,10 +683,13 @@ class Settings {
   }
 
   async verifySettingsRow(row: string, rightVal: string | undefined) {
-    await actions.waitFor(selectors.getById(`list_item__${row}`))
+    const item = selectors.getById(`list_item__${row}`)
+    await actions.scrollTo(item)
+    await actions.waitFor(item)
 
     if (rightVal) {
-      await actions.isVisible(selectors.getById(`right_value__${rightVal}`))
+      // The value can take a moment to update, so wait instead of scrolling past it
+      await actions.waitFor(selectors.getById(`right_value__${rightVal}`))
     }
   }
 
@@ -807,6 +821,7 @@ class Settings {
   }
 
   async tapTheme() {
+    await actions.scrollTo(this.theme)
     await actions.tap(this.theme)
   }
 
@@ -835,6 +850,7 @@ class Settings {
   }
 
   async tapAppIcon() {
+    await actions.scrollTo(common.listItem(settings.appIcon))
     await actions.tap(common.listItem(settings.appIcon))
   }
 
