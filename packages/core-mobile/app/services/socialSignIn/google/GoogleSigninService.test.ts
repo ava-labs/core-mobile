@@ -6,7 +6,8 @@ jest.mock('@react-native-google-signin/google-signin', () => {
     __esModule: true,
     GoogleSignin: {
       configure: jest.fn(),
-      signIn: jest.fn()
+      signIn: jest.fn(),
+      signOut: jest.fn()
     },
     statusCodes: { SIGN_IN_CANCELLED },
     isErrorWithCode: (e: unknown) =>
@@ -31,9 +32,11 @@ const {
 } = require('@react-native-google-signin/google-signin')
 
 const signInMock = GoogleSignin.signIn as jest.Mock
+const signOutMock = GoogleSignin.signOut as jest.Mock
 
 const GoogleSigninService = require('./GoogleSigninService').default as {
   signin: () => Promise<{ oidcToken: string }>
+  signinWithAccountPicker: () => Promise<{ oidcToken: string }>
 }
 
 describe('GoogleSigninService', () => {
@@ -109,6 +112,45 @@ describe('GoogleSigninService', () => {
       signInMock.mockResolvedValueOnce({ data: { idToken: 'real-token' } })
 
       await expect(GoogleSigninService.signin()).resolves.toEqual({
+        oidcToken: 'real-token'
+      })
+    })
+  })
+
+  describe('signinWithAccountPicker', () => {
+    beforeEach(() => {
+      signInMock.mockReset()
+      signOutMock.mockReset()
+      signOutMock.mockResolvedValue(null)
+    })
+
+    it('signs out before signing in so Google shows the account picker', async () => {
+      signInMock.mockResolvedValueOnce({ data: { idToken: 'real-token' } })
+
+      await expect(
+        GoogleSigninService.signinWithAccountPicker()
+      ).resolves.toEqual({ oidcToken: 'real-token' })
+
+      expect(signOutMock).toHaveBeenCalledTimes(1)
+      expect(signOutMock.mock.invocationCallOrder[0]).toBeLessThan(
+        signInMock.mock.invocationCallOrder[0] as number
+      )
+    })
+
+    it('still signs in when the sign-out fails', async () => {
+      signOutMock.mockRejectedValueOnce(new Error('sign out failed'))
+      signInMock.mockResolvedValueOnce({ data: { idToken: 'real-token' } })
+
+      await expect(
+        GoogleSigninService.signinWithAccountPicker()
+      ).resolves.toEqual({ oidcToken: 'real-token' })
+    })
+
+    it('works when passed around without the service instance', async () => {
+      signInMock.mockResolvedValueOnce({ data: { idToken: 'real-token' } })
+      const { signinWithAccountPicker } = GoogleSigninService
+
+      await expect(signinWithAccountPicker()).resolves.toEqual({
         oidcToken: 'real-token'
       })
     })

@@ -34,6 +34,16 @@ describe('CoreSeedlessAPIService', () => {
       expect(result).toBe(SeedlessUserRegistrationResult.ALREADY_REGISTERED)
     })
 
+    it('should have returned signups closed when the backend closes signups', async () => {
+      mockFetch.mockResolvedValue({
+        json: () => Promise.resolve({ message: 'SIGNUPS_CLOSED' }),
+        ok: false,
+        status: 403
+      })
+      const result = await CoreSeedlessAPIService.register(identityProof)
+      expect(result).toBe(SeedlessUserRegistrationResult.SIGNUPS_CLOSED)
+    })
+
     it('should have returned error when status is not 200 nor account is not already registered', async () => {
       mockFetch.mockResolvedValue({
         json: () => Promise.resolve({ message: 'test' }),
