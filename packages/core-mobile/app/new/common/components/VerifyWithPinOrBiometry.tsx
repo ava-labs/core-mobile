@@ -135,13 +135,14 @@ export const VerifyWithPinOrBiometry = ({
             <Text variant="body2">Try again in {timeRemaining}</Text>
           </View>
         )}
-        <PinInput
-          disabled={disableKeypad}
-          ref={pinInputRef}
-          length={6}
-          onChangePin={onEnterPin}
-          value={enteredPin}
-        />
+        {disableKeypad === false && (
+          <PinInput
+            ref={pinInputRef}
+            length={6}
+            onChangePin={onEnterPin}
+            value={enteredPin}
+          />
+        )}
       </View>
     </ScrollScreen>
   )
