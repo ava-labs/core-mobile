@@ -118,14 +118,15 @@ export const VerifyPin = ({
             <Text variant="body2">Try again in {timeRemaining}</Text>
           </View>
         )}
-        <PinInput
-          disabled={disableKeypad}
-          ref={pinInputRef}
-          autoFocus={true}
-          length={6}
-          onChangePin={onEnterPin}
-          value={enteredPin}
-        />
+        {disableKeypad === false && (
+          <PinInput
+            ref={pinInputRef}
+            autoFocus={true}
+            length={6}
+            onChangePin={onEnterPin}
+            value={enteredPin}
+          />
+        )}
       </View>
     </ScrollScreen>
   )
