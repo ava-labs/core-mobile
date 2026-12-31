@@ -51,6 +51,9 @@ export function EnterRecoveryPhrase({
     onNext(testMnemonic)
   }, [onNext, testMnemonic])
 
+  const isImportDisabled =
+    !mnemonic || mnemonic.trim().split(/\s+/).length < MINIMUM_MNEMONIC_WORDS
+
   const renderFooter = useCallback(() => {
     return (
       <View
@@ -63,19 +66,17 @@ export function EnterRecoveryPhrase({
           </Button>
         )}
         <Button
+          key={String(isImportDisabled)}
           testID="import_btn"
           size="large"
           type="primary"
           onPress={handleNext}
-          disabled={
-            !mnemonic ||
-            mnemonic.trim().split(/\s+/).length < MINIMUM_MNEMONIC_WORDS
-          }>
+          disabled={isImportDisabled}>
           Import
         </Button>
       </View>
     )
-  }, [handleEnterTestWallet, handleNext, mnemonic, testMnemonic])
+  }, [handleEnterTestWallet, handleNext, isImportDisabled, testMnemonic])
 
   return (
     <ScrollScreen
