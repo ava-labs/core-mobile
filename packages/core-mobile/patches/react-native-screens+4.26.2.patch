@@ -25,10 +25,23 @@ index e0762e8..4a0ecd1 100644
          val verticalInsets = InsetsCompat.of(0, topInset, 0, bottomInset)
  
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
-index b9e6e2e..f59322c 100644
+index b9e6e2e..2f4caa6 100644
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
 +++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
-@@ -392,7 +392,7 @@ class ScreenStackFragment :
+@@ -10,10 +10,12 @@ import android.view.LayoutInflater
+ import android.view.Menu
+ import android.view.MenuInflater
+ import android.view.MenuItem
++import android.view.MotionEvent
+ import android.view.View
+ import android.view.ViewGroup
+ import android.view.animation.Animation
+ import android.widget.LinearLayout
++import android.widget.ScrollView
+ import androidx.appcompat.app.AppCompatActivity
+ import androidx.appcompat.widget.Toolbar
+ import androidx.coordinatorlayout.widget.CoordinatorLayout
+@@ -392,7 +394,7 @@ class ScreenStackFragment :
          return sheetDelegate.createSheetExitAnimator(sheetAnimationContext)
      }
  
@@ -37,7 +50,7 @@ index b9e6e2e..f59322c 100644
  
      private fun resolveBackgroundColor(screen: Screen): Int? {
          val screenColor =
-@@ -604,3 +604,27 @@ class ScreenStackFragment :
+@@ -604,3 +606,74 @@ class ScreenStackFragment :
          private const val TAG = "ScreenStackFragment"
      }
  }
@@ -51,6 +64,53 @@ index b9e6e2e..f59322c 100644
 +// ScrollView just scrolls/flings and clamps at top on its own; a gesture that starts at the top
 +// is unaffected and still hands off normally.
 +private class GestureAwareBottomSheetBehavior<V : View> : BottomSheetBehavior<V>() {
++    private var startedScrolled = false
++
++    // Patched (CP-15291, https://github.com/software-mansion/react-native-screens/issues/5119):
++    // the scrolling child is only looked up in onLayoutChild, and pushing a screen inside the sheet
++    // doesn't lay the sheet out again. It then keeps the previous screen's ScrollView and ignores
++    // every drag, on the grabber too. Look it up again when a touch starts.
++    override fun onInterceptTouchEvent(
++        parent: CoordinatorLayout,
++        child: V,
++        event: MotionEvent,
++    ): Boolean {
++        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
++            updateScrollingChild(parent, child)
++            // CP-14976 for scroll views without nestedScrollEnabled, which never reach
++            // onStartNestedScroll. A touch on the header, drawn over them, doesn't count.
++            val isTouched = { view: View -> parent.isPointInChildBounds(view, event.x.toInt(), event.y.toInt()) }
++            startedScrolled =
++                findView(child) { it is AppBarLayout && isTouched(it) } == null &&
++                findView(child) { it.canScrollVertically(-1) && isTouched(it) } != null
++        }
++        return !startedScrolled && super.onInterceptTouchEvent(parent, child, event)
++    }
++
++    // A ScrollView whose content fits never starts a nested scroll, so the sheet would wait for it
++    // forever. Hide it from the lookup to let the sheet take the drag.
++    private fun updateScrollingChild(
++        parent: CoordinatorLayout,
++        child: V,
++    ) {
++        val idleScrollView =
++            findView(child) { it.isNestedScrollingEnabled }
++                ?.takeIf { it is ScrollView && !it.canScrollVertically(-1) && !it.canScrollVertically(1) }
++        idleScrollView?.isNestedScrollingEnabled = false
++        onLayoutChild(parent, child, parent.layoutDirection)
++        idleScrollView?.isNestedScrollingEnabled = true
++    }
++
++    private fun findView(
++        view: View,
++        matches: (View) -> Boolean,
++    ): View? {
++        if (view.visibility != View.VISIBLE) return null
++        if (matches(view)) return view
++        if (view !is ViewGroup) return null
++        return (0 until view.childCount).firstNotNullOfOrNull { findView(view.getChildAt(it), matches) }
++    }
++
 +    override fun onStartNestedScroll(
 +        coordinatorLayout: CoordinatorLayout,
 +        child: V,
